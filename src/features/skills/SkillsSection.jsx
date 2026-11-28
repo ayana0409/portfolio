@@ -59,7 +59,7 @@ export default function SkillsSection() {
           </div>
         </div>
 
-        {/* ── Mobile View (< md): Compact Single-Open Hairline Accordion ──── */}
+        {/* ── Mobile View (< md): Smooth Expanding Hairline Accordion ─────── */}
         <div className="md:hidden hairline-top" data-animate>
           {categories.map((cat) => {
             const isOpen = mobileActiveKey === cat.key
@@ -77,7 +77,7 @@ export default function SkillsSection() {
                       {cat.indexNumber}
                     </span>
                     <span
-                      className="font-display font-bold text-base tracking-[-0.02em] truncate"
+                      className="font-display font-bold text-base tracking-[-0.02em] truncate transition-colors duration-200"
                       style={{
                         color: isOpen ? 'var(--ink-primary)' : 'var(--ink-secondary)',
                       }}
@@ -86,29 +86,58 @@ export default function SkillsSection() {
                     </span>
                   </div>
 
-                  <span
-                    className="font-mono text-xs shrink-0"
-                    style={{
-                      color: isOpen ? 'var(--ink-primary)' : 'var(--ink-muted)',
-                    }}
-                  >
-                    {isOpen ? '−' : `+${cat.items.length}`}
-                  </span>
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <span
+                      className="font-mono text-xs"
+                      style={{ color: 'var(--ink-muted)' }}
+                    >
+                      {cat.items.length}
+                    </span>
+                    <svg
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 transition-transform duration-300 motion-reduce:transition-none"
+                      style={{
+                        color: isOpen ? 'var(--ink-primary)' : 'var(--ink-muted)',
+                        transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
+                      }}
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  </div>
                 </button>
 
-                {isOpen && (
-                  <div className="pb-4 pl-8 pr-2 flex flex-wrap gap-x-4 gap-y-2 motion-safe:animate-fade-in">
-                    {cat.items.map((skill) => (
-                      <span
-                        key={skill}
-                        className="text-sm font-sans"
-                        style={{ color: 'var(--ink-primary)' }}
-                      >
-                        {skill}
-                      </span>
-                    ))}
+                {/* Smooth CSS Grid expand/collapse panel */}
+                <div
+                  aria-hidden={!isOpen}
+                  className="grid transition-[grid-template-rows,opacity] duration-300 motion-reduce:transition-none"
+                  style={{
+                    gridTemplateRows: isOpen ? '1fr' : '0fr',
+                    opacity: isOpen ? 1 : 0,
+                    transitionTimingFunction: 'var(--ease-cinematic)',
+                  }}
+                >
+                  <div className="overflow-hidden">
+                    <div className="pb-4 pl-8 pr-2 flex flex-wrap gap-x-4 gap-y-2">
+                      {cat.items.map((skill) => (
+                        <span
+                          key={skill}
+                          className="text-sm font-sans"
+                          style={{ color: 'var(--ink-primary)' }}
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
             )
           })}

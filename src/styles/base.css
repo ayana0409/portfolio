@@ -39,8 +39,8 @@
     scroll-snap-stop: normal;
   }
 
-  /* Desktop Viewports: 1-page-per-viewport cinematic scroll-snap */
-  @media (min-width: 768px) and (min-height: 680px) {
+  /* Fullscreen 1-Page-Per-Swipe Snapping (Mobile Portrait & Desktop >= 540px tall) */
+  @media (min-height: 540px) {
     html {
       scroll-snap-type: y mandatory;
       overflow-y: scroll;

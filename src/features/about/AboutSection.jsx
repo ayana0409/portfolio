@@ -45,11 +45,11 @@ export default function AboutSection() {
       <div className="editorial-container">
         <div
           className="grid grid-cols-1 lg:grid-cols-12 items-start"
-          style={{ gap: 'clamp(2rem, 5vw, 5rem)' }}
+          style={{ gap: 'clamp(1.25rem, 4vw, 5rem)' }}
         >
           {/* Left Column: Heavy Display Title & Pillars */}
-          <div className="lg:col-span-4 space-y-8 min-w-0" data-animate>
-            <div className="space-y-2.5">
+          <div className="lg:col-span-4 space-y-4 sm:space-y-8 min-w-0" data-animate>
+            <div className="space-y-1.5 sm:space-y-2.5">
               <span className={typography.section.index}>01</span>
               <h2 className={typography.section.title}>
                 {t('about.title', currentLang === 'vi' ? 'Giới thiệu' : 'About')}
@@ -61,7 +61,7 @@ export default function AboutSection() {
 
             <dl className="divide-y divide-[var(--border-hairline)] hairline-top hairline-bottom">
               {pillars.map((pillar) => (
-                <div key={pillar.value} className="py-3.5 flex flex-col gap-1">
+                <div key={pillar.value} className="py-2.5 sm:py-3.5 flex flex-col gap-0.5 sm:gap-1">
                   <dt className={typography.about.pillarLabel}>{pillar.label}</dt>
                   <dd className={typography.about.pillarValue}>{pillar.value}</dd>
                 </div>
@@ -70,10 +70,10 @@ export default function AboutSection() {
           </div>
 
           {/* Right Column: Narrative & Credentials */}
-          <div className="lg:col-span-8 lg:pt-6 space-y-6 sm:space-y-10 min-w-0" data-animate>
-            <p className={`${typography.about.bio} line-clamp-6 sm:line-clamp-none`}>{bio}</p>
+          <div className="lg:col-span-8 lg:pt-6 space-y-5 sm:space-y-10 min-w-0" data-animate>
+            <p className={`${typography.about.bio} line-clamp-4 sm:line-clamp-none`}>{bio}</p>
 
-            <div className="pt-6 sm:pt-7 hairline-top flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5">
+            <div className="pt-4 sm:pt-7 hairline-top flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5">
               <span className="hidden sm:inline text-sm font-sans" style={{ color: 'var(--ink-muted)' }}>
                 {currentLang === 'vi'
                   ? 'Hồ sơ năng lực và bảng điểm chính quy'
