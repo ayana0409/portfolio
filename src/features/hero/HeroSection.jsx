@@ -6,10 +6,11 @@ import DocumentsModal from '../../components/common/DocumentsModal'
 import { typography } from '../../config/typography'
 
 /**
- * HeroSection Component (SpaceX Aesthetic)
- * 
- * Fullscreen cinematic hero section inspired by the SpaceX homepage.
- * Built with layered gradients, starfield particles, and fail-safe GSAP entrance.
+ * HeroSection Component (SpaceX 135deg Diagonal Split & Dust Exhaust Stage)
+ *
+ * - Strictly 100dvh fullscreen viewport with signature 135deg diagonal slash
+ * - Top-left half carries the deep obsidian scrim and bold Plus Jakarta Sans headline
+ * - Bottom-right half opens directly into the live monochrome dust exhaust canvas
  */
 export default function HeroSection({ onExploreClick }) {
   const { i18n } = useTranslation('portfolio')
@@ -18,44 +19,27 @@ export default function HeroSection({ onExploreClick }) {
 
   const heroRef = useRef(null)
   const contentRef = useRef(null)
-  const scrollIndicatorRef = useRef(null)
 
   useEffect(() => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (prefersReducedMotion) return
+
     const ctx = gsap.context(() => {
-      const elements = contentRef.current?.children ? Array.from(contentRef.current.children) : []
+      const textItems = contentRef.current?.children
+        ? Array.from(contentRef.current.children)
+        : []
 
-      if (elements.length > 0) {
-        gsap.fromTo(
-          elements,
-          {
-            opacity: 0,
-            y: 35,
-          },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1.0,
-            stagger: 0.15,
-            ease: 'power3.out',
-            delay: 0.1,
-          }
-        )
-      }
-
-      if (scrollIndicatorRef.current) {
-        gsap.fromTo(
-          scrollIndicatorRef.current,
-          { opacity: 0, y: -10 },
-          { opacity: 1, y: 0, duration: 0.8, delay: 0.6, ease: 'power2.out' }
-        )
-
-        gsap.to(scrollIndicatorRef.current, {
-          y: 8,
-          repeat: -1,
-          yoyo: true,
-          duration: 1.0,
-          ease: 'power1.inOut',
-          delay: 1.4,
+      if (textItems.length > 0) {
+        gsap.from(textItems, {
+          opacity: 0,
+          y: 22,
+          duration: 0.75,
+          stagger: 0.09,
+          ease: 'power3.out',
+          clearProps: 'opacity,transform',
         })
       }
     }, heroRef)
@@ -63,133 +47,87 @@ export default function HeroSection({ onExploreClick }) {
     return () => ctx.revert()
   }, [])
 
-  const handleScrollDown = () => {
+  const handleExplore = () => {
     if (onExploreClick) {
       onExploreClick()
       return
     }
-    scrollToElement('about', 80)
+    scrollToElement('projects', 0)
   }
 
   const roleText =
     currentLang === 'vi'
-      ? 'LẬP TRÌNH VIÊN'
-      : 'SOFTWARE ENGINEER'
+      ? 'Kỹ sư Phần mềm, Cần Thơ, Việt Nam'
+      : 'Software Engineer, Can Tho, Vietnam'
 
   const heroHeading =
-    currentLang === 'vi'
-      ? 'DƯƠNG ĐOÀN THUẬN'
-      : 'DUONG DOAN THUAN'
+    currentLang === 'vi' ? 'Dương Đoàn Thuận' : 'Duong Doan Thuan'
 
-  const missionText =
+  const positioningText =
     currentLang === 'vi'
-      ? 'PHÁT TRIỂN HỆ THỐNG TOÀN DIỆN: BACKEND HIỆU NĂNG CAO, KIẾN TRÚC PHÂN TÁN VÀ GIAO DIỆN HIỆN ĐẠI, MƯỢT MÀ'
-      : 'END-TO-END SYSTEM ENGINEERING: HIGH-PERFORMANCE BACKEND, DISTRIBUTED ARCHITECTURE & SEAMLESS MODERN FRONTENDS.'
+      ? 'Thiết kế hệ thống backend phân tán và giao diện web hiện đại.'
+      : 'Engineering distributed backend systems and modern web interfaces.'
 
   return (
     <section
+      id="hero"
       ref={heroRef}
-      className="relative min-h-screen min-h-[100dvh] w-full overflow-hidden bg-transparent text-white select-none flex flex-col justify-center"
+      className="relative w-full min-h-[100dvh] md:h-[100dvh] flex items-center overflow-hidden bg-transparent"
+      style={{
+        paddingTop: 'var(--header-height)',
+      }}
     >
-      {/* ─── Layered Cosmic & Tech Backgrounds (SpaceX Minimal with 135° Diagonal Reveal) ── */}
-      {/* 1. Diagonal Translucent Dark Gradient behind Left / Top-Left Typography */}
+      {/* 135deg Diagonal Obsidian Mask (Soft top-left contrast zone -> open dust fall) */}
       <div
-        className="absolute inset-0 pointer-events-none transition-all duration-700"
-        style={{
-          background:
-            'linear-gradient(135deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.72) 32%, rgba(0,0,0,0.2) 55%, transparent 72%)',
-        }}
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: 'var(--scrim-hero-left)' }}
       />
 
-      {/* 2. SpaceX Rocket Wallpaper (Fades out diagonally to reveal cosmic background in bottom-right) */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-35 mix-blend-screen transform scale-105 transition-transform duration-1000 pointer-events-none"
-        style={{
-          backgroundImage: `url('https://images.unsplash.com/photo-1517976487507-5b62b1b38f87?q=80&w=2000&auto=format&fit=crop')`,
-          maskImage:
-            'linear-gradient(135deg, black 0%, black 25%, rgba(0,0,0,0.4) 48%, transparent 68%)',
-          WebkitMaskImage:
-            'linear-gradient(135deg, black 0%, black 25%, rgba(0,0,0,0.4) 48%, transparent 68%)',
-        }}
-      />
-
-      {/* 3. Subtle Top-Edge Vignette for Clean Navbar Integration */}
-      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/75 to-transparent pointer-events-none" />
-
-      {/* ─── Content: Vertically Centered with SpaceX Left-Aligned Typography ─── */}
-      <div
-        ref={contentRef}
-        className="relative z-10 w-full max-w-[1800px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 py-16 sm:py-20 flex flex-col items-start text-left space-y-3 sm:space-y-4 my-auto"
-      >
-        {/* Mission Subtitle */}
-        <p className={typography.hero.role}>
-          {roleText}
-        </p>
-
-        {/* Main Headline (Configured via typography.hero.name) */}
-        <h1 className={typography.hero.name}>
-          {heroHeading}
-        </h1>
-
-        {/* Mission / Bio statement (Configured via typography.hero.slogan) */}
-        <p className={typography.hero.slogan}>
-          {missionText}
-        </p>
-
-        {/* Action Buttons: SpaceX Signature High-Contrast Style */}
-        <div className="pt-2 sm:pt-4 flex flex-wrap items-center gap-3 sm:gap-4 z-20">
-          <button
-            type="button"
-            onClick={handleScrollDown}
-            className={`px-6 sm:px-8 py-3 rounded-none sm:rounded-sm bg-white hover:bg-zinc-200 ${typography.hero.primaryButton} transition-all cursor-pointer flex items-center gap-2 active:scale-95 shadow-none`}
+      {/* Edge-to-Edge Foreground Content */}
+      <div className="editorial-container relative z-10 py-10 md:py-0">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
+          <div
+            ref={contentRef}
+            className="lg:col-span-7 flex flex-col items-start text-left min-w-0"
+            style={{ gap: 'var(--space-5)' }}
           >
-            <span>{currentLang === 'vi' ? 'KHÁM PHÁ DỰ ÁN' : 'EXPLORE PROJECTS'}</span>
-            <span>↓</span>
-          </button>
+            <p className={typography.hero.role}>{roleText}</p>
 
-          <button
-            type="button"
-            onClick={() => setIsDocsModalOpen(true)}
-            className={`px-6 sm:px-8 py-3 rounded-none sm:rounded-sm bg-transparent hover:bg-white hover:text-black ${typography.hero.secondaryButton} border border-white/60 hover:border-white transition-all cursor-pointer flex items-center gap-2 backdrop-blur-sm active:scale-95 shadow-none`}
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            <span>{currentLang === 'vi' ? 'TẢI CV & BẢNG ĐIỂM' : 'RESUME & TRANSCRIPT'}</span>
-          </button>
+            <h1 className={typography.hero.name}>{heroHeading}</h1>
+
+            <p className={typography.hero.slogan}>{positioningText}</p>
+
+            <div
+              className="flex flex-wrap items-center"
+              style={{ gap: 'var(--space-3)', paddingTop: 'var(--space-3)' }}
+            >
+              <button type="button" onClick={handleExplore} className="btn-solid">
+                {currentLang === 'vi' ? 'Khám phá dự án' : 'Explore projects'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsDocsModalOpen(true)}
+                className="btn-hairline"
+              >
+                {currentLang === 'vi' ? 'Hồ sơ & Bảng điểm' : 'Resume & Transcript'}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* ─── Scroll Down Bouncing Arrow (Bottom Center) ─────────────────────── */}
-      <div
-        ref={scrollIndicatorRef}
-        onClick={handleScrollDown}
-        className="absolute bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 cursor-pointer p-2 text-white/80 hover:text-white transition-colors"
-        role="button"
-        tabIndex={0}
-        aria-label="Scroll to content"
-      >
-        <div className="flex flex-col items-center gap-1">
-          <span className={typography.hero.scrollIndicator}>
-            SCROLL
+      {/* Bottom Quiet Scroll Cue */}
+      <div className="hidden md:block absolute bottom-7 left-0 right-0 z-10 pointer-events-none">
+        <div className="editorial-container flex items-center justify-between">
+          <span className="text-xs font-mono" style={{ color: 'var(--ink-muted)' }}>
+            {currentLang === 'vi' ? 'Cuộn xuống để khám phá' : 'Scroll to explore'}
           </span>
-          <svg
-            className="w-5 h-5 sm:w-6 sm:h-6 animate-pulse"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M19 9l-7 7-7-7"
-            />
-          </svg>
         </div>
       </div>
 
-      {/* ─── Documents Modal ──────────────────────────────────────────────── */}
+      {/* Documents Modal */}
       <DocumentsModal
         isOpen={isDocsModalOpen}
         onClose={() => setIsDocsModalOpen(false)}

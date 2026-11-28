@@ -1,0 +1,248 @@
+/* Base architectural styles: SpaceX bold sans-serif, full-bleed viewport snap, Hallmark Floor */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) var(--bg-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    overflow-x: clip;
+    overscroll-behavior-y: auto;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  section {
+    min-height: 100dvh;
+    height: auto;
+    scroll-snap-align: none;
+    scroll-snap-stop: normal;
+  }
+
+  /* Desktop Viewports: 1-page-per-viewport cinematic scroll-snap */
+  @media (min-width: 768px) and (min-height: 680px) {
+    html {
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+    }
+
+    body {
+      overscroll-behavior-y: none;
+    }
+
+    section {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      height: 100dvh;
+      overflow: hidden;
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  p {
+    margin: 0;
+  }
+
+  h1,
+  h2,
+  .font-editorial {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+    min-width: 0;
+  }
+
+  ::selection {
+    background-color: var(--ink-primary);
+    color: var(--ink-inverse);
+  }
+
+  /* Instant high-contrast keyboard focus ring */
+  :focus-visible {
+    outline: 1.5px solid var(--ink-primary);
+    outline-offset: 3px;
+    transition: none;
+  }
+
+  /* Restrained monochrome scrollbar */
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-canvas);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-subtle);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--ink-primary);
+  }
+}
+
+/* ── Full-Bleed Architectural Primitives ──────────────────────────────────── */
+.editorial-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter-x);
+}
+
+.hairline-top {
+  border-top: 1px solid var(--border-hairline);
+}
+
+.hairline-bottom {
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+/* Primary action: bold SpaceX monochrome solid */
+.btn-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.9rem 1.85rem;
+  background-color: var(--ink-primary);
+  color: var(--ink-inverse);
+  border: 1px solid var(--ink-primary);
+  border-radius: var(--radius-none);
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-cinematic),
+    color var(--dur-fast) var(--ease-cinematic),
+    border-color var(--dur-fast) var(--ease-cinematic),
+    opacity var(--dur-fast) var(--ease-cinematic),
+    transform var(--dur-fast) var(--ease-cinematic);
+}
+
+.btn-solid:hover {
+  background-color: var(--ink-secondary);
+  border-color: var(--ink-secondary);
+}
+
+.btn-solid:active {
+  transform: translateY(1px);
+}
+
+.btn-solid:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Secondary action: precision hairline outline */
+.btn-hairline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.9rem 1.85rem;
+  background-color: transparent;
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-none);
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-cinematic),
+    color var(--dur-fast) var(--ease-cinematic),
+    border-color var(--dur-fast) var(--ease-cinematic),
+    opacity var(--dur-fast) var(--ease-cinematic),
+    transform var(--dur-fast) var(--ease-cinematic);
+}
+
+.btn-hairline:hover {
+  background-color: var(--ink-primary);
+  color: var(--ink-inverse);
+  border-color: var(--ink-primary);
+}
+
+.btn-hairline:active {
+  transform: translateY(1px);
+}
+
+.btn-hairline:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Clean text action with hairline underline */
+.link-editorial {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-decoration: none;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--border-strong);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-cinematic),
+    border-color var(--dur-fast) var(--ease-cinematic),
+    opacity var(--dur-fast) var(--ease-cinematic);
+}
+
+.link-editorial:hover {
+  border-bottom-color: var(--ink-primary);
+  opacity: 0.85;
+}
+
+/* Subtle top cinematic vignette for depth without color wash */
+.cinema-vignette {
+  background: var(--spotlight-cinema);
+}
+
+/* Reduced-motion safeguard */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

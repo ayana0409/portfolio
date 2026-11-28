@@ -6,21 +6,28 @@ gsap.registerPlugin(ScrollTrigger)
 
 /**
  * useGSAPFadeUp Hook
- * 
- * Failsafe entrance animation for sections:
- * - Elements are 100% visible by default (no permanent hiding or opacity locks)
- * - Animate smoothly when scrolled into view
+ *
+ * Calm, fail-safe editorial entrance animation:
+ * - Content remains visible by default if scripting or ScrollTrigger is unavailable
+ * - Respects prefers-reduced-motion: reduce (skips all motion)
+ * - Animates only opacity and transform (y) for 60fps compositing
  */
 export function useGSAPFadeUp({
-  delay = 0.1,
-  duration = 0.7,
-  stagger = 0.12,
-  yOffset = 25,
+  delay = 0.05,
+  duration = 0.65,
+  stagger = 0.1,
+  yOffset = 18,
 } = {}) {
   const containerRef = useRef(null)
 
   useEffect(() => {
     if (!containerRef.current) return
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (prefersReducedMotion) return
 
     const ctx = gsap.context(() => {
       const targets = containerRef.current.querySelectorAll('[data-animate]')
@@ -36,7 +43,7 @@ export function useGSAPFadeUp({
         clearProps: 'opacity,transform',
         scrollTrigger: {
           trigger: containerRef.current,
-          start: 'top 85%',
+          start: 'top 86%',
           toggleActions: 'play none none none',
         },
       })

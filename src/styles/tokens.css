@@ -1,0 +1,87 @@
+/* Hallmark · v2.0.0 · redesign: full · genre: atmospheric · theme: spacex-obsidian-sans (custom SpaceX minimal) · hero: Stage · job: hire · signature: edge-to-edge bold sans-serif display with live project visual stage */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: R, kept interactive hover-preview split for projects and fullscreen snap per user direction; cut all card chrome, pills, and stock imagery */
+
+:root {
+  /* ── Palette: SpaceX Cinematic Obsidian & Bone Monochrome ──────────────── */
+  --bg-canvas: #060607;
+  --bg-surface: #0e0e11;
+  --bg-surface-elevated: #16161a;
+  --bg-overlay: rgba(6, 6, 7, 0.9);
+  --bg-scrim: rgba(6, 6, 7, 0.68);
+
+  --ink-primary: #f5f4f0;
+  --ink-secondary: #b7b5af;
+  --ink-muted: #7f7d77;
+  --ink-inverse: #060607;
+
+  --border-hairline: rgba(245, 244, 240, 0.12);
+  --border-subtle: rgba(245, 244, 240, 0.2);
+  --border-strong: rgba(245, 244, 240, 0.4);
+  --border-active: rgba(245, 244, 240, 0.88);
+
+  /* ── Atmospheric Surfaces ──────────────────────────────────────────────── */
+  --spotlight-cinema: radial-gradient(
+    ellipse 85% 58% at 18% 0%,
+    rgba(245, 244, 240, 0.05) 0%,
+    transparent 68%
+  );
+  --scrim-frame: linear-gradient(
+    to top,
+    rgba(6, 6, 7, 0.72) 0%,
+    transparent 48%
+  );
+  --scrim-hero-left: linear-gradient(
+    135deg,
+    rgba(6, 6, 7, 0.94) 0%,
+    rgba(6, 6, 7, 0.78) 38%,
+    rgba(6, 6, 7, 0.22) 56%,
+    transparent 74%
+  );
+
+  /* ── Typography Families (Heavy Geometric Sans + Clean Body) ───────────── */
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ── Type Scale ────────────────────────────────────────────────────────── */
+  --text-hero: clamp(3rem, 6.2vw, 6rem);
+  --text-section: clamp(2rem, 3.2vw, 3rem);
+  --text-title: clamp(1.125rem, 1.55vw, 1.5rem);
+  --text-project-item: clamp(1.125rem, 1.55vw, 1.5rem);
+  --text-lead: clamp(1.0625rem, 1.35vw, 1.25rem);
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-meta: 0.8125rem;
+
+  /* ── Spacing & Full-Bleed Container Scale ──────────────────────────────── */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --container-max: 1680px;
+  --gutter-x: clamp(1.25rem, 3.8vw, 4rem);
+  --header-height: 4.25rem;
+
+  /* ── Geometry & Motion ─────────────────────────────────────────────────── */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 180ms;
+  --dur-med: 320ms;
+  --dur-slow: 550ms;
+
+  /* ── Z-Index Layers ────────────────────────────────────────────────────── */
+  --z-bg: 0;
+  --z-content: 10;
+  --z-nav: 40;
+  --z-fab: 50;
+  --z-drawer: 70;
+  --z-modal: 90;
+}

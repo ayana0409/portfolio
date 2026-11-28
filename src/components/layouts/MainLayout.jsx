@@ -5,30 +5,41 @@ import { useScrollSnap } from '../../hooks/useScrollSnap'
 
 /**
  * MainLayout Component
- * 
- * Provides global layout structure:
- * - 3-Layer Parallax Cosmic Starfield & Texture (CosmicBackground)
- * - Fixed Sticky Header at top
- * - Full-page Scroll Snap container: each child section occupies strictly 100vh
- * - Integrates useScrollSnap hook for smart snapping & locking to each section
+ *
+ * Full-bleed SpaceX-minimal shell:
+ * - Subtle monochrome atmospheric dust layer (CosmicBackground)
+ * - Static top cinematic vignette for architectural depth
+ * - Fixed minimal edge-aligned Header
+ * - Smart 1-page-per-viewport scroll snapping on desktop via useScrollSnap
  */
 export default function MainLayout({ children }) {
-  // Activate smart section snapping
   useScrollSnap()
 
   return (
-    <div className="w-full bg-black text-white selection:bg-white selection:text-black min-h-screen relative">
-      {/* ─── 0. Three-Layer Parallax Cosmic Starfield & Texture ─────────────── */}
+    <div
+      className="w-full min-h-screen relative"
+      style={{
+        backgroundColor: 'var(--bg-canvas)',
+        color: 'var(--ink-primary)',
+      }}
+    >
+      {/* Subtle monochrome atmospheric dust */}
       <CosmicBackground />
 
-      {/* ─── 1. Fixed Sticky Navbar ────────────────────────────────────────── */}
+      {/* Static cinematic top vignette for quiet architectural depth */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 pointer-events-none cinema-vignette"
+        style={{ zIndex: 'var(--z-bg)' }}
+      />
+
+      {/* Minimal fixed navigation header */}
       <Header />
 
-      {/* ─── 2. Main Content Flow ──────────────────────────────────────────── */}
-      <main className="w-full relative z-10">
+      {/* Main content flow */}
+      <main className="w-full relative" style={{ zIndex: 'var(--z-content)' }}>
         {children}
       </main>
     </div>
   )
 }
-
