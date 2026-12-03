@@ -4,19 +4,21 @@ import portfolioData from '../../data/portfolioData.json'
 import { resolveProjectImage } from '../../utils/helpers'
 import useModalHistory from '../../hooks/useModalHistory'
 import { useGSAPFadeUp } from '../../hooks/useGSAPAnimations'
+import { use3DTilt } from '../../hooks/use3DTilt'
 import { typography } from '../../config/typography'
 
 /**
- * ExperienceSection Component (Fullscreen Interactive Hover-Preview Split + Deep-Dive Drawer)
+ * ExperienceSection Component (Full-Color SpaceX Full-Bleed Backdrop + Flight-Deck Overlay)
  *
- * Fits strictly within 100dvh on desktop:
- * - Left column: bold interactive list of career roles (hover/focus switches preview, click opens drawer)
- * - Right column: large high-contrast visual cover, summary, and technologies for the active role
+ * - Desktop (lg+): Full-color crossfading backdrop across 100% of the viewport with
+ *   Earth Limb Blue active indicator and translucent dark-steel telemetry plate on the lower-right.
+ * - Mobile (< lg): Background preview hidden; crisp tappable role list opens the Deep-Dive Drawer.
  */
 export default function ExperienceSection() {
   const { i18n } = useTranslation('portfolio')
   const currentLang = i18n.language === 'en' ? 'en' : 'vi'
   const sectionRef = useGSAPFadeUp({ delay: 0.05, stagger: 0.08 })
+  const plateTiltRef = use3DTilt({ maxTilt: 5, perspective: 1100 })
 
   const experiences = portfolioData.experiences || []
   const [activeIndex, setActiveIndex] = useState(0)
@@ -42,12 +44,10 @@ export default function ExperienceSection() {
   if (!experiences.length) return null
 
   const activeExp = experiences[activeIndex] || experiences[0]
-  const activeRole = activeExp.role?.[currentLang] || activeExp.role?.vi || ''
   const activeCompany = activeExp.company?.[currentLang] || activeExp.company?.vi || ''
   const activePeriod = activeExp.period?.[currentLang] || activeExp.period?.vi || ''
   const activeLocation = activeExp.location?.[currentLang] || activeExp.location?.vi || ''
   const activeSummary = activeExp.summary?.[currentLang] || activeExp.summary?.vi || ''
-  const activeCoverUrl = resolveProjectImage(activeExp.coverImage)
 
   const selectedResponsibilities =
     selectedExperience?.responsibilities?.[currentLang] ||
@@ -62,27 +62,56 @@ export default function ExperienceSection() {
     <section
       id="experience"
       ref={sectionRef}
-      className="relative w-full min-h-[100dvh] md:h-[100dvh] flex flex-col justify-start hairline-top pb-10"
+      className="relative w-full min-h-[100dvh] h-[100dvh] flex flex-col justify-between hairline-top overflow-hidden"
       style={{ paddingTop: 'calc(var(--header-height) + var(--space-8))' }}
     >
-      <div className="editorial-container">
-        {/* Section Header */}
-        <div className="mb-8 lg:mb-10 space-y-2" data-animate>
-          <span className={typography.section.index}>03</span>
+      {/* ── 100% Full-Bleed Full-Color Crossfading Backdrop (Desktop Only) ── */}
+      <div aria-hidden="true" className="hidden lg:block absolute inset-0 z-0 pointer-events-none overflow-hidden">
+        {experiences.map((exp, idx) => {
+          const url = resolveProjectImage(exp.coverImage)
+          if (!url) return null
+          const isCurrent = idx === activeIndex
+          return (
+            <img
+              key={exp.id || idx}
+              src={url}
+              alt=""
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover object-center saturate-[0.9] contrast-105 brightness-[0.64] transition-[opacity,transform] duration-700 motion-reduce:transition-none"
+              style={{
+                opacity: isCurrent ? 1 : 0,
+                transform: isCurrent ? 'scale(1)' : 'scale(1.04)',
+              }}
+            />
+          )
+        })}
+        <div className="absolute inset-0" style={{ background: 'var(--scrim-stage-full)' }} />
+        <div className="absolute inset-0" style={{ background: 'var(--scrim-stage-vertical)' }} />
+      </div>
+
+      {/* Top Section Header */}
+      <div className="editorial-container relative z-10 pb-6 shrink-0" data-animate>
+        <div className="space-y-1.5">
+          <span className="text-xs font-mono font-medium" style={{ color: 'var(--accent-limb)' }}>
+            03
+          </span>
           <h2 className={typography.section.title}>
             {currentLang === 'vi' ? 'Kinh nghiệm làm việc' : 'Work Experience'}
           </h2>
         </div>
+      </div>
 
-        {/* Full-Bleed Interactive Split */}
+      {/* Full-Bleed Foreground Stage */}
+      <div className="editorial-container relative z-10 flex-1 flex flex-col justify-between pb-10 sm:pb-14">
         <div
-          className="grid grid-cols-1 lg:grid-cols-12 items-start"
-          style={{ gap: 'clamp(2rem, 4.5vw, 4.5rem)' }}
+          className="grid grid-cols-1 lg:grid-cols-12 items-end flex-1"
+          style={{ gap: 'clamp(2rem, 5vw, 5rem)' }}
           data-animate
         >
-          {/* Left Column: Interactive Role Index (Inner scroll if tall; chains to page at edges) */}
+          {/* Left Column: Scrollable Role Index */}
           <div
-            className="lg:col-span-5 hairline-top min-w-0 max-h-[64dvh] lg:max-h-[60dvh] overflow-y-auto overscroll-auto custom-scrollbar pr-1"
+            className="lg:col-span-5 self-start hairline-top min-w-0 max-h-[64dvh] lg:max-h-[58dvh] overflow-y-auto overscroll-auto custom-scrollbar pr-1"
             onWheel={(e) => {
               const el = e.currentTarget
               const canScrollUp = e.deltaY < 0 && el.scrollTop > 0
@@ -109,18 +138,23 @@ export default function ExperienceSection() {
                     setActiveIndex(idx)
                     handleOpenDetail(exp)
                   }}
-                  className={`w-full text-left py-4 sm:py-5 hairline-bottom cursor-pointer transition-opacity duration-200 flex flex-col gap-1.5 opacity-100 ${
-                    isActive ? 'lg:opacity-100' : 'lg:opacity-45'
+                  className={`w-full text-left py-4 sm:py-5 hairline-bottom cursor-pointer transition-[opacity,transform,border-color] duration-200 flex flex-col gap-1.5 opacity-100 ${
+                    isActive ? 'lg:opacity-100 lg:translate-x-1' : 'lg:opacity-45'
                   }`}
                   style={{
                     borderLeft: isActive
-                      ? '2px solid var(--ink-primary)'
+                      ? '2px solid var(--accent-limb)'
                       : '2px solid transparent',
                     paddingLeft: 'var(--space-4)',
                   }}
                 >
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className={typography.experience.meta}>{period}</span>
+                    <span
+                      className="text-xs sm:text-sm font-mono"
+                      style={{ color: isActive ? 'var(--accent-limb)' : 'var(--ink-muted)' }}
+                    >
+                      {period}
+                    </span>
                     <span className="hidden sm:inline text-xs font-sans" style={{ color: 'var(--ink-muted)' }}>
                       {exp.type === 'fulltime'
                         ? currentLang === 'vi'
@@ -139,75 +173,48 @@ export default function ExperienceSection() {
             })}
           </div>
 
-          {/* Right Column: Desktop-Only Live Visual Preview & Details (Hidden on mobile) */}
+          {/* Right Column: 3D-Tilting Flight-Deck Translucent Telemetry Plate (Desktop Only) */}
           <div
-            className="hidden lg:block lg:col-span-7 min-w-0 space-y-5"
-            style={{ gridTemplateColumns: 'minmax(0, 1fr)' }}
+            ref={plateTiltRef}
+            className="hidden lg:block lg:col-span-7 min-w-0 max-w-2xl lg:ml-auto hover:will-change-transform"
           >
-            {activeCoverUrl && (
-              <button
-                type="button"
-                onClick={() => handleOpenDetail(activeExp)}
-                aria-label={
-                  currentLang === 'vi'
-                    ? `Xem chi tiết kinh nghiệm tại ${activeCompany}`
-                    : `View experience details at ${activeCompany}`
-                }
-                className="group block w-full cursor-pointer text-left"
-              >
-                <div
-                  className="relative w-full aspect-[16/9] max-h-[38dvh] overflow-hidden transition-colors duration-300 group-hover:border-[var(--border-strong)]"
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    border: '1px solid var(--border-hairline)',
-                  }}
-                >
-                  <img
-                    key={activeCoverUrl}
-                    src={activeCoverUrl}
-                    alt={`${activeRole}, ${activeCompany}`}
-                    loading="eager"
-                    decoding="async"
-                    className="w-full h-full object-cover object-center grayscale contrast-110 brightness-[0.86] group-hover:grayscale-0 group-hover:brightness-100 transition-[filter] duration-500 animate-fade-in"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 pointer-events-none"
-                    style={{ background: 'var(--scrim-frame)' }}
-                  />
-                </div>
-              </button>
-            )}
+            <div
+              key={activeExp.id || activeIndex}
+              className="hud-brackets flex flex-col items-start justify-end space-y-5 p-7 backdrop-blur-md motion-safe:animate-plate-reveal"
+              style={{
+                backgroundColor: 'var(--surface-plate)',
+                borderTop: '1px solid var(--accent-limb-soft)',
+                borderLeft: '1px solid var(--border-hairline)',
+                borderRight: '1px solid var(--border-hairline)',
+                borderBottom: '1px solid var(--border-hairline)',
+              }}
+            >
+            <div className="w-full flex items-baseline justify-between gap-4">
+              <span className="text-sm font-sans font-medium" style={{ color: 'var(--ink-primary)' }}>
+                {activeCompany}, {activeLocation}
+              </span>
+              <span className="text-xs font-mono" style={{ color: 'var(--accent-limb)' }}>
+                {activePeriod}
+              </span>
+            </div>
 
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-sm font-sans" style={{ color: 'var(--ink-muted)' }}>
-                  {activeCompany}, {activeLocation}
-                </span>
-                <span className={typography.experience.meta}>{activePeriod}</span>
+            <p className="text-base font-sans leading-relaxed line-clamp-3" style={{ color: 'var(--ink-secondary)' }}>
+              {activeSummary}
+            </p>
+
+            <div className="w-full flex flex-wrap items-center justify-between gap-4 pt-2 hairline-top">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 pt-3">
+                {activeExp.technologies?.map((tech) => (
+                  <span key={tech} className="text-xs sm:text-sm font-mono" style={{ color: 'var(--ink-primary)' }}>
+                    {tech}
+                  </span>
+                ))}
               </div>
-
-              <p className={`${typography.experience.summary} line-clamp-3`}>
-                {activeSummary}
-              </p>
-
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                <div className="flex flex-wrap gap-x-4 gap-y-1">
-                  {activeExp.technologies?.map((tech) => (
-                    <span
-                      key={tech}
-                      className="text-xs sm:text-sm font-mono"
-                      style={{ color: 'var(--ink-muted)' }}
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
 
                 <button
                   type="button"
                   onClick={() => handleOpenDetail(activeExp)}
-                  className="btn-solid !py-2.5 !px-5 shrink-0"
+                  className="btn-solid !py-2.5 !px-6 mt-3 shrink-0"
                 >
                   {currentLang === 'vi' ? 'Xem chi tiết' : 'View details'}
                 </button>
@@ -248,7 +255,6 @@ export default function ExperienceSection() {
               borderLeft: '1px solid var(--border-hairline)',
             }}
           >
-            {/* Drawer Header */}
             <div
               className="flex items-center justify-between pb-5 hairline-bottom sticky top-0 z-20"
               style={{ backgroundColor: 'var(--bg-canvas)' }}
@@ -257,16 +263,11 @@ export default function ExperienceSection() {
                 {currentLang === 'vi' ? 'Chi tiết kinh nghiệm' : 'Career Deep Dive'}
               </span>
 
-              <button
-                type="button"
-                onClick={handleCloseDetail}
-                className="btn-hairline !py-2 !px-4"
-              >
+              <button type="button" onClick={handleCloseDetail} className="btn-hairline !py-2 !px-4">
                 {currentLang === 'vi' ? 'Đóng' : 'Close'}
               </button>
             </div>
 
-            {/* Drawer Body */}
             <div className="py-8 space-y-10 flex-1">
               <div className="space-y-3 hairline-bottom pb-8">
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -297,11 +298,7 @@ export default function ExperienceSection() {
                   </h3>
                   <div className="flex flex-wrap gap-x-5 gap-y-2">
                     {selectedExperience.technologies.map((tech) => (
-                      <span
-                        key={tech}
-                        className="text-sm font-mono"
-                        style={{ color: 'var(--ink-primary)' }}
-                      >
+                      <span key={tech} className="text-sm font-mono" style={{ color: 'var(--ink-primary)' }}>
                         {tech}
                       </span>
                     ))}
@@ -317,10 +314,7 @@ export default function ExperienceSection() {
                   <ul className="space-y-3 list-none p-0 m-0">
                     {selectedResponsibilities.map((resp, idx) => (
                       <li key={idx} className="flex items-start gap-4 pb-3 hairline-bottom">
-                        <span
-                          className="text-xs font-mono pt-1 shrink-0"
-                          style={{ color: 'var(--ink-muted)' }}
-                        >
+                        <span className="text-xs font-mono pt-1 shrink-0" style={{ color: 'var(--ink-muted)' }}>
                           {idx + 1 < 10 ? `0${idx + 1}` : idx + 1}
                         </span>
                         <span className={typography.experience.drawer.itemText}>{resp}</span>
@@ -338,10 +332,7 @@ export default function ExperienceSection() {
                   <ul className="space-y-3 list-none p-0 m-0">
                     {selectedAchievements.map((ach, idx) => (
                       <li key={idx} className="flex items-start gap-4 pb-3 hairline-bottom">
-                        <span
-                          className="text-xs font-mono pt-1 shrink-0"
-                          style={{ color: 'var(--ink-muted)' }}
-                        >
+                        <span className="text-xs font-mono pt-1 shrink-0" style={{ color: 'var(--ink-muted)' }}>
                           {idx + 1 < 10 ? `0${idx + 1}` : idx + 1}
                         </span>
                         <span className={typography.experience.drawer.itemText}>{ach}</span>
@@ -352,7 +343,6 @@ export default function ExperienceSection() {
               )}
             </div>
 
-            {/* Drawer Footer */}
             <div className="pt-5 hairline-top flex items-center justify-between text-sm">
               <span className="hidden sm:inline font-sans" style={{ color: 'var(--ink-muted)' }}>
                 {currentLang === 'vi' ? 'Nhấn Esc để đóng' : 'Press Esc to close'}

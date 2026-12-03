@@ -6,10 +6,11 @@ import DocumentsModal from '../../components/common/DocumentsModal'
 import { typography } from '../../config/typography'
 
 /**
- * AboutSection Component (Fullscreen Edge-to-Edge Narrative)
+ * AboutSection Component (SpaceX Earth Orbit Mission Brief & Telemetry Strip)
  *
- * Fits strictly within 100dvh on desktop with full-bleed horizontal balance,
- * heavy geometric sans-serif headings, and crisp hairline engineering pillars.
+ * - Subtle right-edge orbital blue rim light + monumental background numeral
+ * - Refined Inter body narrative for effortless reading
+ * - Edge-to-edge translucent steel 3-column telemetry strip along the bottom
  */
 export default function AboutSection() {
   const { t, i18n } = useTranslation('portfolio')
@@ -22,14 +23,17 @@ export default function AboutSection() {
 
   const pillars = [
     {
+      index: '01',
       value: '.NET / NestJS',
       label: currentLang === 'vi' ? 'Nền tảng Backend' : 'Backend Core',
     },
     {
+      index: '02',
       value: 'Microservices & EDA',
       label: currentLang === 'vi' ? 'Kiến trúc phân tán' : 'Distributed Architecture',
     },
     {
+      index: '03',
       value: 'React & Next.js',
       label: currentLang === 'vi' ? 'Giao diện hiện đại' : 'Modern Frontend',
     },
@@ -39,67 +43,103 @@ export default function AboutSection() {
     <section
       id="about"
       ref={sectionRef}
-      className="relative w-full min-h-[100dvh] md:h-[100dvh] flex flex-col justify-start hairline-top pb-10"
+      className="relative w-full min-h-[100dvh] h-[100dvh] flex flex-col justify-between hairline-top overflow-hidden"
       style={{ paddingTop: 'calc(var(--header-height) + var(--space-8))' }}
     >
-      <div className="editorial-container">
-        <div
-          className="grid grid-cols-1 lg:grid-cols-12 items-start"
-          style={{ gap: 'clamp(1.25rem, 4vw, 5rem)' }}
+      {/* Subtle Right-Edge Orbital Rim Glow */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: 'var(--glow-about-side)' }}
+      />
+
+      {/* Monumental Watermark Section Number (Desktop) */}
+      <span
+        aria-hidden="true"
+        className="hidden lg:block absolute right-[-2vw] top-[14dvh] font-display font-extrabold leading-none select-none pointer-events-none"
+        style={{
+          fontSize: 'clamp(12rem, 22vw, 24rem)',
+          color: 'var(--ink-primary)',
+          opacity: 0.03,
+        }}
+      >
+        01
+      </span>
+
+      {/* Top Section Header */}
+      <div className="editorial-container relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-2" data-animate>
+        <div className="space-y-1.5">
+          <span className="text-xs font-mono font-medium" style={{ color: 'var(--accent-limb)' }}>
+            01
+          </span>
+          <h2 className={typography.section.title}>
+            {t('about.title', currentLang === 'vi' ? 'Giới thiệu' : 'About')}
+          </h2>
+        </div>
+        <p className="text-sm font-sans" style={{ color: 'var(--ink-muted)' }}>
+          {role}
+        </p>
+      </div>
+
+      {/* Center: Refined Editorial Narrative */}
+      <div className="editorial-container relative z-10 my-auto py-4" data-animate>
+        <p
+          className="font-sans font-normal text-base sm:text-xl lg:text-2xl leading-[1.78] tracking-[-0.005em] line-clamp-5 sm:line-clamp-none max-w-[60ch]"
+          style={{ color: 'var(--ink-secondary)' }}
         >
-          {/* Left Column: Heavy Display Title & Pillars */}
-          <div className="lg:col-span-4 space-y-4 sm:space-y-8 min-w-0" data-animate>
-            <div className="space-y-1.5 sm:space-y-2.5">
-              <span className={typography.section.index}>01</span>
-              <h2 className={typography.section.title}>
-                {t('about.title', currentLang === 'vi' ? 'Giới thiệu' : 'About')}
-              </h2>
-              <p className="text-sm font-sans" style={{ color: 'var(--ink-muted)' }}>
-                {role}
-              </p>
-            </div>
+          {bio}
+        </p>
 
-            <dl className="divide-y divide-[var(--border-hairline)] hairline-top hairline-bottom">
-              {pillars.map((pillar) => (
-                <div key={pillar.value} className="py-2.5 sm:py-3.5 flex flex-col gap-0.5 sm:gap-1">
-                  <dt className={typography.about.pillarLabel}>{pillar.label}</dt>
-                  <dd className={typography.about.pillarValue}>{pillar.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          {/* Right Column: Narrative & Credentials */}
-          <div className="lg:col-span-8 lg:pt-6 space-y-5 sm:space-y-10 min-w-0" data-animate>
-            <p className={`${typography.about.bio} line-clamp-4 sm:line-clamp-none`}>{bio}</p>
-
-            <div className="pt-4 sm:pt-7 hairline-top flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5">
-              <span className="hidden sm:inline text-sm font-sans" style={{ color: 'var(--ink-muted)' }}>
-                {currentLang === 'vi'
-                  ? 'Hồ sơ năng lực và bảng điểm chính quy'
-                  : 'Verified resume and academic records'}
-              </span>
-
-              <div className="flex flex-wrap items-center gap-3 sm:gap-5">
-                <button
-                  type="button"
-                  onClick={() => setIsDocsModalOpen(true)}
-                  className="btn-solid !py-3 !px-5"
-                >
-                  {currentLang === 'vi' ? 'Xem Master CV' : 'View Master CV'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsDocsModalOpen(true)}
-                  className="btn-hairline !py-3 !px-5"
-                >
-                  {currentLang === 'vi' ? 'Xem Bảng điểm' : 'View Transcript'}
-                </button>
-              </div>
-            </div>
-          </div>
+        <div className="pt-6 sm:pt-8 flex flex-wrap items-center gap-3 sm:gap-4">
+          <button
+            type="button"
+            onClick={() => setIsDocsModalOpen(true)}
+            className="btn-solid !py-3 !px-6"
+          >
+            {currentLang === 'vi' ? 'Xem Master CV' : 'View Master CV'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsDocsModalOpen(true)}
+            className="btn-hairline !py-3 !px-6"
+          >
+            {currentLang === 'vi' ? 'Xem Bảng điểm' : 'View Transcript'}
+          </button>
         </div>
       </div>
+
+      {/* Bottom: 100% Full-Bleed Translucent Steel Telemetry Strip */}
+      <dl
+        className="relative z-10 w-full grid grid-cols-1 sm:grid-cols-3 hairline-top divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] m-0 backdrop-blur-md"
+        style={{ backgroundColor: 'var(--surface-glass)' }}
+        data-animate
+      >
+        {pillars.map((pillar) => (
+          <div
+            key={pillar.value}
+            className="group py-3.5 sm:py-6 flex flex-col justify-between gap-1 transition-colors duration-200 hover:bg-[var(--bg-surface-elevated)]"
+            style={{ paddingInline: 'var(--gutter-x)' }}
+          >
+            <div className="flex items-center justify-between">
+              <dt className="text-xs sm:text-sm font-sans" style={{ color: 'var(--ink-muted)' }}>
+                {pillar.label}
+              </dt>
+              <span
+                className="text-xs font-mono transition-colors duration-200 group-hover:text-[var(--accent-limb)]"
+                style={{ color: 'var(--ink-muted)' }}
+              >
+                {pillar.index}
+              </span>
+            </div>
+            <dd
+              className="font-display font-extrabold text-lg sm:text-2xl lg:text-3xl tracking-[-0.03em]"
+              style={{ color: 'var(--ink-primary)' }}
+            >
+              {pillar.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
 
       {/* Documents Modal */}
       <DocumentsModal
