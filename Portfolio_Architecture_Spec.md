@@ -131,7 +131,7 @@ The UI uses an opinionated, high-contrast dark palette tailored for backend engi
 
 ## 5. Frontend AI ChatBot Component (`ChatBot.jsx`)
 
-Located at [src/features/chat/ChatBot.jsx](file:///d:/Workspace/Portfolio/src/features/chat/ChatBot.jsx):
+Located at [`src/features/chat/ChatBot.jsx`](./src/features/chat/ChatBot.jsx):
 
 - **Floating Action Button (FAB):** Bottom-right position with ambient pulsing blue glow ring (`animate-pulse`).
 - **Interactive Modal:** Glassmorphism card (`backdrop-blur-xl bg-slate-900/95`) with live `Edge AI` status badge.
@@ -147,7 +147,7 @@ Located at [src/features/chat/ChatBot.jsx](file:///d:/Workspace/Portfolio/src/fe
 
 ## 6. Monorepo Scripts & Deployment Workflow
 
-All commands are unified at the repository root [package.json](file:///d:/Workspace/Portfolio/package.json):
+All commands are unified at the repository root [`package.json`](./package.json):
 
 ```json
 "scripts": {
@@ -159,7 +159,7 @@ All commands are unified at the repository root [package.json](file:///d:/Worksp
 ```
 
 ### 6.1. Updating Data Workflow
-1. Edit skills, experiences, or projects in [src/data/portfolioData.json](file:///d:/Workspace/Portfolio/src/data/portfolioData.json).
+1. Edit skills, experiences, or projects in [`src/data/portfolioData.json`](./src/data/portfolioData.json).
 2. Commit and push:
    ```bash
    git add .

@@ -36,7 +36,7 @@ Hệ thống hỗ trợ 2 biến môi trường:
 ## 🌐 2. Cấu hình khi triển khai lên Cloudflare (Production)
 
 ### Cách 1: Thay đổi Model trong `worker/wrangler.toml`
-Trong file [worker/wrangler.toml](file:///d:/Workspace/Portfolio/worker/wrangler.toml):
+Trong file [`worker/wrangler.toml`](./wrangler.toml):
 ```toml
 [vars]
 ENVIRONMENT = "production"

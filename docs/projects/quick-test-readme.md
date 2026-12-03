@@ -77,7 +77,7 @@ cd quick-test
 ./mvnw spring-boot:run
 ```
 *Backend sẽ lắng nghe tại: `http://localhost:8080`*  
-👉 **Chi tiết xem tại:** [quick-test/README.md](file:///d:/Workspace/QuickTest/quick-test/README.md)
+👉 **Chi tiết xem tại:** `quick-test/README.md`
 
 ---
 
@@ -96,7 +96,7 @@ npm install
 npm run dev
 ```
 *Giao diện người dùng sẽ khả dụng tại: `http://localhost:3000`*  
-👉 **Chi tiết xem tại:** [quick-test-frontend/README.md](file:///d:/Workspace/QuickTest/quick-test-frontend/README.md)
+👉 **Chi tiết xem tại:** `quick-test-frontend/README.md`
 
 ---
 
@@ -112,12 +112,12 @@ npm run dev
 
 ## 📚 Tài liệu kỹ thuật chi tiết
 
-- 📖 [Frontend Client Documentation](file:///d:/Workspace/QuickTest/quick-test-frontend/README.md)
-- ⚙️ [Backend Service Documentation](file:///d:/Workspace/QuickTest/quick-test/README.md)
-- 🔌 [REST API Specification (78+ Endpoints)](file:///d:/Workspace/QuickTest/API_ENDPOINTS.md)
-- 🏗️ [Hệ thống Kiến trúc & Cơ chế AI Gemini Pool](file:///d:/Workspace/QuickTest/quick-test-architecture.md)
-- 🔄 [Biểu đồ Luồng nghiệp vụ & Viễn trắc thời gian thực](file:///d:/Workspace/QuickTest/quick-test-system-flows.md)
-- 🧪 [Bộ kiểm thử tự động Bruno](file:///d:/Workspace/QuickTest/bruno)
+- 📖 Frontend Client Documentation (`quick-test-frontend/README.md`)
+- ⚙️ Backend Service Documentation (`quick-test/README.md`)
+- 🔌 REST API Specification (78+ Endpoints) (`API_ENDPOINTS.md`)
+- 🏗️ Hệ thống Kiến trúc & Cơ chế AI Gemini Pool (`quick-test-architecture.md`)
+- 🔄 Biểu đồ Luồng nghiệp vụ & Viễn trắc thời gian thực (`quick-test-system-flows.md`)
+- 🧪 Bộ kiểm thử tự động Bruno (`bruno/`)
 
 ---
 
