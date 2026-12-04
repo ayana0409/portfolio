@@ -1,0 +1,353 @@
+/* Base architectural styles: 100% full-bleed SpaceX cinematic scale & fullscreen snap */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) var(--bg-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    overflow-x: clip;
+    overscroll-behavior-y: auto;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  section {
+    min-height: 100dvh;
+    height: auto;
+    scroll-snap-align: none;
+    scroll-snap-stop: normal;
+  }
+
+  /* Fullscreen 1-Page-Per-Swipe Snapping (Mobile Portrait & Desktop >= 540px tall) */
+  @media (min-height: 540px) {
+    html {
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+    }
+
+    body {
+      overscroll-behavior-y: none;
+    }
+
+    section {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      height: 100dvh;
+      overflow: hidden;
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  p {
+    margin: 0;
+  }
+
+  h1,
+  h2,
+  .font-editorial {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+    min-width: 0;
+  }
+
+  ::selection {
+    background-color: var(--ink-primary);
+    color: var(--ink-inverse);
+  }
+
+  /* Instant high-contrast keyboard focus ring */
+  :focus-visible {
+    outline: 1.5px solid var(--ink-primary);
+    outline-offset: 3px;
+    transition: none;
+  }
+
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-canvas);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-subtle);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--ink-primary);
+  }
+}
+
+/* ── 100% Edge-to-Edge Full-Bleed Layout Container ────────────────────────── */
+.editorial-container {
+  width: 100%;
+  max-width: none;
+  padding-inline: var(--gutter-x);
+}
+
+.hairline-top {
+  border-top: 1px solid var(--border-hairline);
+}
+
+.hairline-bottom {
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+/* Primary action: bold SpaceX solid monochrome */
+.btn-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.95rem 2.15rem;
+  background-color: var(--ink-primary);
+  color: var(--ink-inverse);
+  border: 1px solid var(--ink-primary);
+  border-radius: var(--radius-none);
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-cinematic),
+    color var(--dur-fast) var(--ease-cinematic),
+    border-color var(--dur-fast) var(--ease-cinematic),
+    opacity var(--dur-fast) var(--ease-cinematic),
+    transform var(--dur-fast) var(--ease-cinematic);
+}
+
+.btn-solid:hover {
+  background-color: var(--ink-secondary);
+  border-color: var(--ink-secondary);
+  transform: translateY(-1px);
+}
+
+.btn-solid:active {
+  transform: scale(0.97);
+  transition-duration: 100ms;
+}
+
+.btn-solid:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Secondary action: SpaceX high-contrast hairline outline with bottom-to-top kinetic fill sweep */
+.btn-hairline {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.95rem 2.15rem;
+  background-color: transparent;
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-none);
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 200ms var(--ease-cinematic),
+    border-color 200ms var(--ease-cinematic),
+    opacity 150ms ease,
+    transform 120ms var(--ease-cinematic);
+}
+
+.btn-hairline::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--ink-primary);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 240ms var(--ease-cinematic);
+}
+
+.btn-hairline:hover {
+  color: var(--ink-inverse);
+  border-color: var(--ink-primary);
+  transform: translateY(-1px);
+}
+
+.btn-hairline:hover::before {
+  transform: scaleY(1);
+}
+
+.btn-hairline:active {
+  transform: scale(0.97);
+  transition-duration: 100ms;
+}
+
+.btn-hairline:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn-hairline:disabled::before {
+  display: none;
+}
+
+/* ── Kinetic SpaceX Motion Utilities (GPU transform/opacity only) ─────────── */
+@keyframes horizon-breathe {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes plate-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+    clip-path: inset(0 0 14% 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.animate-horizon-breathe {
+  animation: horizon-breathe 8s ease-in-out infinite;
+}
+
+.animate-plate-reveal {
+  animation: plate-reveal 280ms var(--ease-cinematic) both;
+}
+
+/* Precision SpaceX HUD corner calibration brackets (pure CSS, zero extra DOM) */
+.hud-brackets {
+  position: relative;
+}
+
+.hud-brackets::before,
+.hud-brackets::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+
+.hud-brackets::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1.5px solid var(--accent-limb);
+  border-left: 1.5px solid var(--accent-limb);
+}
+
+.hud-brackets::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1.5px solid var(--accent-limb);
+  border-right: 1.5px solid var(--accent-limb);
+}
+
+/* Clean text action with hairline underline */
+.link-editorial {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: 700;
+  text-decoration: none;
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--border-strong);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-cinematic),
+    border-color var(--dur-fast) var(--ease-cinematic),
+    opacity var(--dur-fast) var(--ease-cinematic);
+}
+
+.link-editorial:hover {
+  border-bottom-color: var(--ink-primary);
+  opacity: 0.82;
+}
+
+.cinema-vignette {
+  background: var(--spotlight-cinema);
+}
+
+/* Tiered Reduced-Motion Safeguard (per .skills/accessible-animation) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Tier 3: Preserve gentle color/opacity state feedback without spatial movement */
+  .btn-solid,
+  .btn-hairline,
+  .link-editorial {
+    transition:
+      opacity 150ms ease,
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease !important;
+  }
+
+  .btn-solid:hover,
+  .btn-solid:active,
+  .btn-hairline:hover,
+  .btn-hairline:active {
+    transform: none !important;
+  }
+
+  .animate-horizon-breathe {
+    animation: none !important;
+  }
+}

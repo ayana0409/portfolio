@@ -65,8 +65,9 @@ export function useScrollSnap() {
       // If modal drawer is open or already snapping, let scroll flow naturally
       if (document.body.style.overflow === 'hidden' || isSnapping) return
 
-      // Disable magnetic snapping on mobile / small screens to allow smooth touch scrolling
-      if (window.innerWidth < 768 || window.innerHeight < 680) return
+      // Let native CSS scroll-snap handle touch inertia cleanly on phones/tablets;
+      // use JS magnetic auto-fix only on fine-pointer desktop viewports
+      if (window.matchMedia('(pointer: coarse)').matches || window.innerHeight < 540) return
 
       clearTimeout(scrollTimeout)
       scrollTimeout = setTimeout(() => {

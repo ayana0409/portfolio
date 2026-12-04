@@ -5,18 +5,11 @@ import DocumentsModal from './DocumentsModal'
 import portfolioData from '../../data/portfolioData.json'
 
 /**
- * Header Component (Active Scroll-Synced Navbar - Pure Dark Mode)
- * 
- * Features:
- * - Dedicated Dark-Only Aesthetic
- * - Real-time scroll spy: Automatically highlights active section in sync with scroll & snap
- * - Auto-hide on scroll down, auto-reveal on scroll up
- * - Desktop: Transparent downward gradient fade with progressive backdrop blur
- * - Desktop nav: Frosted glass pill with subtle top-to-bottom transparency
- * - Smooth scroll navigation when clicking links
- * - Full Responsive Mobile Navigation with animated Hamburger & Slide-down Drawer
- * - Active pill indicator with subtle cyan/blue neon glow
- * - Direct access to Master CV and Academic Transcript download modal
+ * Header Component (SpaceX Minimal Edge-Aligned Navigation)
+ *
+ * - Clean wordmark on the left, untracked sentence-case links, single document action, and language switch
+ * - Auto-hides subtly on downward scroll and reveals on upward scroll
+ * - Zero decorative pill wrappers, zero status dots, instant keyboard focus ring
  */
 export default function Header() {
   const { t, i18n } = useTranslation('portfolio')
@@ -25,18 +18,21 @@ export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isDocsModalOpen, setIsDocsModalOpen] = useState(false)
   const [isVisible, setIsVisible] = useState(true)
+  const [isScrolled, setIsScrolled] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const lastScrollY = useRef(0)
-  const lastScrollUpTime = useRef(0)
 
-  // Listen for data-modal-open on body to immediately hide navbar and prevent overlapping exit buttons
+  // Hide navbar whenever a fullscreen modal or drawer is open
   useEffect(() => {
     const checkModalState = () => {
       setIsModalOpen(document.body.getAttribute('data-modal-open') === 'true')
     }
     checkModalState()
     const observer = new MutationObserver(checkModalState)
-    observer.observe(document.body, { attributes: true, attributeFilter: ['data-modal-open'] })
+    observer.observe(document.body, {
+      attributes: true,
+      attributeFilter: ['data-modal-open'],
+    })
     return () => observer.disconnect()
   }, [])
 
@@ -48,12 +44,10 @@ export default function Header() {
     { id: 'contact', href: '#contact', label: t('nav.contact', currentLang === 'vi' ? 'Liên hệ' : 'Contact') },
   ]
 
-  // Auto-sync active section on scroll using IntersectionObserver
+  // Active section spy via IntersectionObserver
   useEffect(() => {
     const sectionIds = ['about', 'skills', 'experience', 'projects', 'contact']
-    const sections = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter(Boolean)
+    const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean)
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -64,110 +58,77 @@ export default function Header() {
         })
       },
       {
-        threshold: 0.25,
-        rootMargin: '-60px 0px -20% 0px',
+        threshold: 0.2,
+        rootMargin: '-80px 0px -35% 0px',
       }
     )
 
     sections.forEach((sec) => observer.observe(sec))
-
-    return () => {
-      observer.disconnect()
-    }
+    return () => observer.disconnect()
   }, [])
 
-  // Auto-hide on scroll down, reveal on scroll up
+  // Calm scroll-direction visibility & subtle hairline appearance
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY
+      setIsScrolled(currentScrollY > 24)
 
-      // Highlight hero when near top
-      if (currentScrollY < 180) {
+      if (currentScrollY < 160) {
         setActiveSection('hero')
       }
 
-      // Always show when near page top
-      if (currentScrollY < 50) {
-        setIsVisible(true)
-        lastScrollY.current = currentScrollY
-        return
-      }
-
-      // Do not auto-hide while mobile drawer is open
-      if (isMobileMenuOpen) {
+      if (currentScrollY < 60 || isMobileMenuOpen) {
         setIsVisible(true)
         lastScrollY.current = currentScrollY
         return
       }
 
       const diff = currentScrollY - lastScrollY.current
+      if (Math.abs(diff) < 12) return
 
-      // Filter out micro-scroll / momentum jitter
-      if (Math.abs(diff) < 10) {
-        return
-      }
-
-      if (diff > 0 && currentScrollY > 80) {
-        // Only hide if not immediately following a scroll-up (prevents scroll-snap bounce from re-hiding)
-        const timeSinceScrollUp = Date.now() - lastScrollUpTime.current
-        if (timeSinceScrollUp > 800) {
-          setIsVisible(false)
-        }
+      if (diff > 0 && currentScrollY > 120) {
+        setIsVisible(false)
       } else if (diff < 0) {
-        // Scrolling UP -> reveal header
-        lastScrollUpTime.current = Date.now()
         setIsVisible(true)
       }
 
       lastScrollY.current = currentScrollY
     }
 
-    // Reveal header when mouse cursor approaches the top edge of the viewport
     const handleMouseMove = (e) => {
-      if (e.clientY < 45) {
+      if (e.clientY < 48) {
         setIsVisible(true)
       }
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true })
     window.addEventListener('mousemove', handleMouseMove, { passive: true })
-
     return () => {
       window.removeEventListener('scroll', handleScroll)
       window.removeEventListener('mousemove', handleMouseMove)
     }
   }, [isMobileMenuOpen])
 
-  // Close mobile menu on resize to desktop
+  // Close mobile menu on desktop resize or Escape key
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 768) {
-        setIsMobileMenuOpen(false)
-      }
+      if (window.innerWidth >= 768) setIsMobileMenuOpen(false)
     }
-
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
-
-  // Close mobile menu on ESC key
-  useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isMobileMenuOpen) {
-        setIsMobileMenuOpen(false)
-      }
+      if (e.key === 'Escape' && isMobileMenuOpen) setIsMobileMenuOpen(false)
     }
-
+    window.addEventListener('resize', handleResize)
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('resize', handleResize)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
   }, [isMobileMenuOpen])
 
-  // Smooth scroll handler
   const handleNavClick = (e, targetId) => {
     e.preventDefault()
     setActiveSection(targetId)
     setIsMobileMenuOpen(false)
-
     const targetEl = document.getElementById(targetId)
     if (targetEl) {
       targetEl.scrollIntoView({ behavior: 'smooth' })
@@ -176,26 +137,21 @@ export default function Header() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300 ease-in-out will-change-transform ${
-        isVisible && !isModalOpen
-          ? 'translate-y-0 opacity-100 pointer-events-auto'
-          : '-translate-y-full opacity-0 pointer-events-none'
-      } ${
-        isMobileMenuOpen
-          ? 'bg-black/95 border-b border-zinc-800 backdrop-blur-xl'
-          : 'bg-gradient-to-b from-black/90 via-black/40 to-transparent'
-      }`}
+      className="fixed top-0 left-0 right-0 w-full transition-transform duration-300"
+      style={{
+        zIndex: 'var(--z-nav)',
+        transform: isVisible && !isModalOpen ? 'translateY(0)' : 'translateY(-100%)',
+        backgroundColor: isScrolled || isMobileMenuOpen ? 'var(--bg-overlay)' : 'transparent',
+        borderBottom: isScrolled || isMobileMenuOpen ? '1px solid var(--border-hairline)' : '1px solid transparent',
+        backdropFilter: isScrolled || isMobileMenuOpen ? 'blur(12px)' : 'none',
+        WebkitBackdropFilter: isScrolled || isMobileMenuOpen ? 'blur(12px)' : 'none',
+      }}
     >
-      {/* Progressive Backdrop Blur & Gradient Mask for Desktop / Closed Drawer */}
-      {!isMobileMenuOpen && (
-        <div
-          className="absolute inset-0 -z-10 pointer-events-none backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_60%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_60%,transparent_100%)]"
-          aria-hidden="true"
-        />
-      )}
-
-      <div className="w-full max-w-[1800px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 h-16 flex items-center justify-between">
-        {/* Brand / Logo */}
+      <div
+        className="editorial-container flex items-center justify-between"
+        style={{ height: 'var(--header-height)' }}
+      >
+        {/* Minimal Bold Sans Wordmark */}
         <a
           href="#"
           onClick={(e) => {
@@ -204,20 +160,15 @@ export default function Header() {
             setActiveSection('hero')
             setIsMobileMenuOpen(false)
           }}
-          className="flex items-center gap-2.5 sm:gap-3 text-white group focus:outline-none cursor-pointer"
+          className="font-display font-extrabold text-base sm:text-lg tracking-[-0.02em] transition-opacity duration-200 hover:opacity-80"
+          style={{ color: 'var(--ink-primary)' }}
         >
-          <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center font-mono font-bold text-white text-sm group-hover:scale-105 group-hover:border-white transition-all">
-            &lt;/&gt;
-          </div>
-          <span className="font-mono font-black text-xs sm:text-sm tracking-[0.18em] sm:tracking-[0.24em] uppercase text-white group-hover:text-zinc-300 transition-colors truncate max-w-[170px] sm:max-w-none">
-            {portfolioData.about.name}
-          </span>
+          {portfolioData.about.name}
         </a>
 
-        {/* Right Side: Desktop Nav + Toggles + Mobile Hamburger */}
-        <div className="flex items-center gap-2.5 sm:gap-4 md:gap-6">
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 p-1 rounded-full bg-black/75 backdrop-blur-md border border-white/20 shadow-none">
+        {/* Desktop Navigation + Quiet Controls */}
+        <div className="flex items-center gap-6 lg:gap-8">
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-6 lg:gap-7">
             {navLinks.map((link) => {
               const isActive = activeSection === link.id
               return (
@@ -225,123 +176,105 @@ export default function Header() {
                   key={link.id}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-mono tracking-widest uppercase transition-all duration-300 flex items-center gap-1.5 cursor-pointer ${
-                    isActive
-                      ? 'bg-white text-black font-bold border border-white shadow-none'
-                      : 'text-zinc-400 hover:text-white hover:bg-white/10 border border-transparent'
-                  }`}
+                  className="text-sm font-sans py-1 transition-colors duration-200"
+                  style={{
+                    color: isActive ? 'var(--ink-primary)' : 'var(--ink-muted)',
+                    borderBottom: isActive ? '1px solid var(--ink-primary)' : '1px solid transparent',
+                  }}
                 >
-                  {isActive && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-black" />
-                  )}
-                  <span>{link.label}</span>
+                  {link.label}
                 </a>
               )
             })}
           </nav>
 
-          {/* Quick Access: Master CV & Academic Transcript Button (SpaceX Minimal Pill) */}
-          <button
-            type="button"
-            onClick={() => setIsDocsModalOpen(true)}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-mono tracking-wider uppercase font-semibold text-white bg-transparent hover:bg-white hover:text-black border border-white/40 hover:border-white transition-all duration-300 cursor-pointer focus:outline-none"
-            title={currentLang === 'vi' ? 'Tải Master CV & Bảng điểm' : 'Download Master CV & Transcript'}
-          >
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            <span>{currentLang === 'vi' ? 'Hồ sơ & CV' : 'CV & Docs'}</span>
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setIsDocsModalOpen(true)}
+              className="hidden sm:inline-flex items-center px-3.5 py-1.5 text-sm font-sans cursor-pointer transition-colors duration-200"
+              style={{
+                color: 'var(--ink-primary)',
+                border: '1px solid var(--border-strong)',
+              }}
+            >
+              {currentLang === 'vi' ? 'Hồ sơ & CV' : 'Resume'}
+            </button>
 
-            {/* Language Toggle (Always accessible) */}
-            <div className="flex items-center">
-              <LanguageToggle />
-            </div>
+            <LanguageToggle />
 
-            {/* Mobile Hamburger Toggle Button (md:hidden) */}
+            {/* Mobile Menu Trigger */}
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
               aria-expanded={isMobileMenuOpen}
-              className="md:hidden w-9 h-9 rounded-lg bg-black border border-zinc-800 flex flex-col items-center justify-center gap-1.5 text-zinc-300 hover:text-white hover:border-white transition-all cursor-pointer focus:outline-none"
+              className="md:hidden w-9 h-9 flex flex-col items-center justify-center gap-1.5 cursor-pointer"
+              style={{
+                color: 'var(--ink-primary)',
+                border: '1px solid var(--border-hairline)',
+              }}
             >
               <span
-                className={`w-5 h-0.5 bg-current rounded-full transition-transform duration-300 ${
-                  isMobileMenuOpen ? 'rotate-45 translate-y-2' : ''
-                }`}
+                className="w-4 h-px bg-current transition-transform duration-200"
+                style={{
+                  transform: isMobileMenuOpen ? 'translateY(3.5px) rotate(45deg)' : 'none',
+                }}
               />
               <span
-                className={`w-5 h-0.5 bg-current rounded-full transition-opacity duration-300 ${
-                  isMobileMenuOpen ? 'opacity-0' : 'opacity-100'
-                }`}
-              />
-              <span
-                className={`w-5 h-0.5 bg-current rounded-full transition-transform duration-300 ${
-                  isMobileMenuOpen ? '-rotate-45 -translate-y-2' : ''
-                }`}
+                className="w-4 h-px bg-current transition-transform duration-200"
+                style={{
+                  transform: isMobileMenuOpen ? 'translateY(-3.5px) rotate(-45deg)' : 'none',
+                }}
               />
             </button>
           </div>
         </div>
+      </div>
 
-        {/* ─── Mobile Slide-Down Drawer Navigation ───────────────────────────────── */}
+      {/* Mobile Navigation Drawer */}
+      {isMobileMenuOpen && (
         <div
-          className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out border-b border-zinc-800 bg-black/95 backdrop-blur-xl ${
-            isMobileMenuOpen ? 'max-h-96 opacity-100 py-4 px-4' : 'max-h-0 opacity-0 py-0 px-4'
-          }`}
+          className="md:hidden hairline-top"
+          style={{ backgroundColor: 'var(--bg-canvas)' }}
         >
-          <nav className="flex flex-col space-y-1.5 max-w-sm mx-auto">
-            {navLinks.map((link, idx) => {
+          <nav aria-label="Mobile" className="editorial-container py-6 flex flex-col gap-1">
+            {navLinks.map((link) => {
               const isActive = activeSection === link.id
               return (
                 <a
                   key={link.id}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.id)}
-                  className={`px-4 py-3 rounded-xl text-xs font-mono tracking-widest uppercase transition-all flex items-center justify-between cursor-pointer ${
-                    isActive
-                      ? 'bg-white text-black font-bold border border-white'
-                      : 'text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent'
-                  }`}
+                  className="py-3 text-base font-sans hairline-bottom transition-colors duration-200"
+                  style={{
+                    color: isActive ? 'var(--ink-primary)' : 'var(--ink-secondary)',
+                  }}
                 >
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-[10px] font-mono opacity-60">0{idx + 1}</span>
-                    <span>{link.label}</span>
-                  </div>
-                  {isActive && (
-                    <span className="w-2 h-2 rounded-full bg-black" />
-                  )}
+                  {link.label}
                 </a>
               )
             })}
 
-            {/* Mobile Master CV & Transcript Button */}
             <button
               type="button"
               onClick={() => {
                 setIsMobileMenuOpen(false)
                 setIsDocsModalOpen(true)
               }}
-              className="w-full mt-2 px-4 py-3 rounded-xl text-xs font-mono tracking-widest uppercase bg-transparent hover:bg-white hover:text-black text-white border border-white/40 flex items-center justify-between cursor-pointer transition-colors shadow-sm"
+              className="btn-hairline mt-4 w-full"
             >
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <span>{currentLang === 'vi' ? 'TẢI MASTER CV & BẢNG ĐIỂM' : 'DOWNLOAD CV & TRANSCRIPT'}</span>
-              </div>
-              <span>→</span>
+              {currentLang === 'vi' ? 'Tải Master CV & Bảng điểm' : 'Resume & Transcript'}
             </button>
           </nav>
         </div>
+      )}
 
-        {/* ─── Master CV & Transcript Modal Dialog ─────────────────────────────── */}
-        <DocumentsModal
-          isOpen={isDocsModalOpen}
-          onClose={() => setIsDocsModalOpen(false)}
-        />
-      </header>
-    )
-  }
-
+      {/* Documents Modal */}
+      <DocumentsModal
+        isOpen={isDocsModalOpen}
+        onClose={() => setIsDocsModalOpen(false)}
+      />
+    </header>
+  )
+}

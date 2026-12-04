@@ -1,124 +1,199 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
+import { gsap } from 'gsap'
 import { useTranslation } from 'react-i18next'
 import portfolioData from '../../data/portfolioData.json'
 import { useGSAPFadeUp } from '../../hooks/useGSAPAnimations'
 import { typography } from '../../config/typography'
 import Footer from '../../components/common/Footer'
+import OrbitalTrajectory from '../../components/common/OrbitalTrajectory'
 
 /**
- * ContactSection Component
- * 
- * Strictly 100% fullscreen height (`h-screen` / `100dvh`) with snap-start alignment
- * and seamless integrated bottom footer bar.
+ * ContactSection Component (Inverted Daylight Earth Orbital Finale)
+ *
+ * Completes the orbital day/night bookend with HeroSection:
+ * - Hero (00): Night-side Earth rising from the bottom
+ * - Contact (05): Sunlit daytime Earth inverted at the top with radiant sky-blue
+ *   atmosphere, soft cloud bands, subtle pointer parallax, and inverted orbital trajectory
  */
 export default function ContactSection() {
   const { t, i18n } = useTranslation('portfolio')
   const currentLang = i18n.language === 'en' ? 'en' : 'vi'
-  const sectionRef = useGSAPFadeUp({ delay: 0.2, stagger: 0.15 })
+  const sectionRef = useGSAPFadeUp({ delay: 0.05, stagger: 0.08 })
+  const dayEarthRef = useRef(null)
 
-  const email = portfolioData.contact?.email || 'duongdoanthuan@example.com'
+  // Subtle 60fps pointer parallax on the inverted daylight Earth (fine pointers only)
+  useEffect(() => {
+    const el = dayEarthRef.current
+    if (!el || typeof window === 'undefined') return
+
+    const mm = gsap.matchMedia()
+    mm.add(
+      {
+        motionOK: '(prefers-reduced-motion: no-preference)',
+        finePointer: '(pointer: fine)',
+      },
+      (context) => {
+        const { motionOK, finePointer } = context.conditions
+        if (!motionOK || !finePointer) return
+
+        const moveX = gsap.quickTo(el, 'x', { duration: 1.0, ease: 'power3.out' })
+        const moveY = gsap.quickTo(el, 'y', { duration: 1.0, ease: 'power3.out' })
+
+        const handlePointerMove = (e) => {
+          const nx = (e.clientX / window.innerWidth - 0.5) * 24
+          const ny = (e.clientY / window.innerHeight - 0.5) * 10
+          moveX(nx)
+          moveY(ny)
+        }
+
+        window.addEventListener('pointermove', handlePointerMove, { passive: true })
+        return () => window.removeEventListener('pointermove', handlePointerMove)
+      }
+    )
+
+    return () => mm.revert()
+  }, [])
+
+  const email = portfolioData.contact?.email || 'duongdoanthuan2003@gmail.com'
   const githubUrl = portfolioData.contact?.github || 'https://github.com/ayana0409'
   const linkedinUrl = portfolioData.contact?.linkedin || 'https://www.linkedin.com/in/thuanduongdev/'
+
+  const channels = [
+    {
+      index: '01',
+      label: 'Email',
+      value: email,
+      href: `mailto:${email}`,
+      external: false,
+    },
+    {
+      index: '02',
+      label: 'GitHub',
+      value: '@ayana0409',
+      href: githubUrl,
+      external: true,
+    },
+    {
+      index: '03',
+      label: 'LinkedIn',
+      value: '@thuanduongdev',
+      href: linkedinUrl,
+      external: true,
+    },
+  ]
 
   return (
     <section
       id="contact"
       ref={sectionRef}
-      className="relative min-h-screen min-h-[100dvh] md:h-[100dvh] w-full overflow-hidden flex flex-col justify-between items-center pt-20 pb-6 px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 max-w-[1800px] mx-auto select-none"
+      className="relative w-full min-h-[100dvh] h-[100dvh] flex flex-col justify-between overflow-hidden"
+      style={{ paddingTop: 'calc(var(--header-height) + var(--space-8))' }}
     >
-      {/* Main Content Area */}
-      <div className="text-center space-y-4 sm:space-y-6 md:space-y-8 my-auto relative z-10 w-full py-2">
-        {/* Section Pill */}
-        <div className={`inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-zinc-900/90 border border-white/20 ${typography.contact.sectionBadge}`} data-animate>
-          <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-          <span>05 / GET IN TOUCH</span>
-        </div>
+      {/* ── Inverted Daylight Earth Atmosphere (Shining downward from top) ── */}
+      <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
+        <div
+          className="absolute inset-0 motion-safe:animate-horizon-breathe"
+          style={{ background: 'var(--earth-day-atmosphere-outer)' }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{ background: 'var(--earth-day-atmosphere-core)' }}
+        />
+      </div>
 
-        {/* Heading & Subtitle */}
-        <div className="space-y-2 sm:space-y-3" data-animate>
+      {/* Inverted Sunlit Earth Hemisphere Curvature with Oceanic Blue & Cloud Wisps */}
+      <div
+        ref={dayEarthRef}
+        aria-hidden="true"
+        className="absolute left-[-42%] right-[-42%] sm:left-[-26%] sm:right-[-26%] lg:left-[-18%] lg:right-[-18%] top-[-55dvh] sm:top-[-57dvh] h-[66dvh] sm:h-[70dvh] rounded-[50%] pointer-events-none overflow-hidden"
+        style={{
+          background: 'var(--earth-day-planet-body)',
+          boxShadow: 'var(--earth-day-rim-shadow)',
+        }}
+      >
+        {/* High-altitude sunlit cloud wisps along the daytime hemisphere */}
+        <div
+          className="absolute inset-0"
+          style={{ background: 'var(--earth-day-clouds)' }}
+        />
+      </div>
+
+      {/* Inverted Daytime Orbital Trajectory Arc & Sunlit Spacecraft Beacon */}
+      <OrbitalTrajectory inverted daylight />
+
+      {/* Subtle Top Readability Scrim behind Header & Section Title */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: 'var(--scrim-contact-top)' }}
+      />
+
+      {/* Top Section Header */}
+      <div className="editorial-container relative z-10 shrink-0" data-animate>
+        <div className="space-y-1.5">
+          <span className="text-xs font-mono font-medium" style={{ color: 'var(--ink-primary)' }}>
+            05
+          </span>
           <h2 className={typography.contact.sectionTitle}>
-            {t('contact.title', 'Liên hệ & Hợp tác')}
+            {t('contact.title', currentLang === 'vi' ? 'Liên hệ & Hợp tác' : 'Get in Touch')}
           </h2>
-          <p className={typography.contact.sectionSubtitle}>
-            {currentLang === 'vi'
-              ? 'TÔI LUÔN SẴN SÀNG TRAO ĐỔI VỀ CÁC DỰ ÁN BACKEND .NET, KIẾN TRÚC HỆ THỐNG VÀ MICROSERVICES.'
-              : 'ALWAYS OPEN TO DISCUSSING C# / .NET BACKEND ARCHITECTURE, SCALABLE MICROSERVICES, OR COLLABORATION.'}
-          </p>
-        </div>
-
-        {/* Contact Action Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 max-w-xl sm:max-w-2xl lg:max-w-5xl xl:max-w-6xl mx-auto pt-2 w-full" data-animate>
-          {/* Email Card (Optical Lens) */}
-          <a
-            href={`mailto:${email}`}
-            data-lens-card="true"
-            className="optical-lens-card p-4 sm:p-6 md:p-7 rounded-none sm:rounded-sm hover:border-white shadow-2xl transition-all duration-300 flex flex-col items-center gap-2.5 sm:gap-3 group cursor-pointer"
-          >
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-none bg-zinc-950/60 text-white border border-white/20 group-hover:border-white group-hover:bg-white group-hover:text-black flex items-center justify-center transition-all duration-200 backdrop-blur-sm">
-              <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <div className="text-center w-full px-2">
-              <span className={typography.contact.cardLabel}>
-                Email
-              </span>
-              <span className={typography.contact.cardValue}>
-                {email}
-              </span>
-            </div>
-          </a>
-
-          {/* GitHub Card (Optical Lens) */}
-          <a
-            href={githubUrl}
-            target="_blank"
-            rel="noreferrer"
-            data-lens-card="true"
-            className="optical-lens-card p-4 sm:p-6 md:p-7 rounded-none sm:rounded-sm hover:border-white shadow-2xl transition-all duration-300 flex flex-col items-center gap-2.5 sm:gap-3 group cursor-pointer"
-          >
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-none bg-zinc-950/60 text-white border border-white/20 group-hover:border-white group-hover:bg-white group-hover:text-black flex items-center justify-center transition-all duration-200 backdrop-blur-sm">
-              <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="currentColor" viewBox="0 0 24 24">
-                <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-              </svg>
-            </div>
-            <div className="text-center w-full px-2">
-              <span className={typography.contact.cardLabel}>
-                GitHub Profile
-              </span>
-              <span className={typography.contact.cardValue}>
-                @ayana0409
-              </span>
-            </div>
-          </a>
-
-          {/* LinkedIn Card (Optical Lens) */}
-          <a
-            href={linkedinUrl}
-            target="_blank"
-            rel="noreferrer"
-            data-lens-card="true"
-            className="optical-lens-card p-4 sm:p-6 md:p-7 rounded-none sm:rounded-sm hover:border-white shadow-2xl transition-all duration-300 flex flex-col items-center gap-2.5 sm:gap-3 group cursor-pointer"
-          >
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-none bg-zinc-950/60 text-white border border-white/20 group-hover:border-white group-hover:bg-white group-hover:text-black flex items-center justify-center transition-all duration-200 backdrop-blur-sm">
-              <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.75a1.65 1.65 0 0 0-1.66 1.66 1.66 1.66 0 0 0 1.66 1.66 1.66 1.66 0 0 0 1.66-1.66 1.66 1.66 0 0 0-1.66-1.66Z" />
-              </svg>
-            </div>
-            <div className="text-center w-full px-2">
-              <span className={typography.contact.cardLabel}>
-                LinkedIn Profile
-              </span>
-              <span className={typography.contact.cardValue}>
-                @thuanduongdev
-              </span>
-            </div>
-          </a>
         </div>
       </div>
 
-      {/* Integrated Bottom Footer Bar */}
-      <Footer />
+      {/* Center: Monumental Closing Statement */}
+      <div className="editorial-container relative z-10 my-auto py-4" data-animate>
+        <p
+          className="font-display font-extrabold tracking-[-0.035em] leading-[1.08] max-w-[26ch]"
+          style={{
+            fontSize: 'clamp(1.75rem, 4.2vw, 4rem)',
+            color: 'var(--ink-primary)',
+          }}
+        >
+          {currentLang === 'vi'
+            ? 'Sẵn sàng đồng hành cùng hệ thống và sản phẩm tiếp theo của bạn.'
+            : 'Ready to engineer your next distributed system and web platform.'}
+        </p>
+      </div>
+
+      {/* Bottom: 100% Full-Bleed Translucent Steel Channel Grid + Footer */}
+      <div
+        className="relative z-10 w-full shrink-0 backdrop-blur-md"
+        style={{ backgroundColor: 'var(--surface-glass)' }}
+        data-animate
+      >
+        <div className="w-full grid grid-cols-1 lg:grid-cols-3 hairline-top divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-hairline)]">
+          {channels.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noreferrer' : undefined}
+              className="group py-5 sm:py-8 flex flex-col justify-between gap-2 transition-colors duration-200 hover:bg-[var(--bg-surface-elevated)]"
+              style={{ paddingInline: 'var(--gutter-x)' }}
+            >
+              <div className="flex items-center justify-between">
+                <span className={typography.contact.rowLabel}>{item.label}</span>
+                <span
+                  className="text-xs font-mono transition-colors duration-200 group-hover:text-[var(--accent-limb)]"
+                  style={{ color: 'var(--ink-muted)' }}
+                >
+                  {item.index}
+                </span>
+              </div>
+              <span
+                className="font-display font-bold text-base sm:text-xl lg:text-2xl tracking-[-0.02em] break-all sm:break-normal transition-colors duration-200 group-hover:text-[var(--accent-limb)]"
+                style={{ color: 'var(--ink-primary)' }}
+              >
+                {item.value}
+              </span>
+            </a>
+          ))}
+        </div>
+
+        <div className="editorial-container pb-5 sm:pb-6">
+          <Footer />
+        </div>
+      </div>
     </section>
   )
 }

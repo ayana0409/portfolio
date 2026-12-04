@@ -12,8 +12,8 @@
       "en": "Software Engineer"
     },
     "bio": {
-      "vi": "Tôi là một Kỹ sư Phần mềm với thế mạnh nòng cốt về Backend (.NET, NestJS, Spring Boot), chuyên sâu về thiết kế kiến trúc phân tán (Microservices, Clean Architecture), tối ưu hóa cơ sở dữ liệu và xử lý hiệu năng cao. Đồng thời, tôi có năng lực xây dựng các ứng dụng Frontend hiện đại (React, Next.js, Redux Toolkit, Tailwind CSS) với trải nghiệm người dùng mượt mà, tối ưu hóa SEO và đồng bộ dữ liệu thời gian thực.",
-      "en": "Software Engineer with core strength in Backend engineering (.NET, NestJS, Spring Boot), specializing in distributed architectures (Microservices, Clean Architecture), database optimization, and high-concurrency systems. Concurrently proficient in delivering modern frontend applications (React, Next.js, Redux Toolkit, Tailwind CSS) with responsive UX, SEO optimization, and real-time state synchronization."
+      "vi": "Kỹ sư phần mềm tập trung vào Backend, kiến trúc phân tán và tối ưu hiệu năng cơ sở dữ liệu. Ngoài ra, mình cũng làm Frontend với React, Next.js để hoàn thiện trải nghiệm người dùng mượt mà, và tự tay triển khai, vận hành hệ thống.",
+      "en": "Software engineer focused on backend systems, distributed architecture, and database performance. I also build smooth user experiences with React and Next.js, and enjoy self-hosting and operating servers."
     },
     "skills": {
       "programming-language": {
@@ -487,8 +487,8 @@
         },
         {
           "label": {
-            "vi": "DEMO",
-            "en": "DEMO"
+            "vi": "LIVE",
+            "en": "LIVE"
           },
           "url": "https://quicktest.thuandd.io.vn",
           "type": "link-green"
@@ -517,8 +517,8 @@
         "en": "QuickBite — Polyglot Microservices Food Delivery Platform"
       },
       "summary": {
-        "vi": "Nền tảng đặt & giao đồ ăn kiến trúc Polyglot Microservices kết hợp .NET 10 (ABP Framework), Spring Boot 3.3 (Java 21) và NestJS 11, điều phối giao dịch phân tán qua Apache Kafka (MassTransit Saga State Machine, Outbox/Inbox Pattern) cùng 2 giao diện Next.js 16 (Customer Web) và React 19 + Vite 8 (Admin/Merchant Portal).",
-        "en": "Enterprise-grade food delivery platform engineered with a Polyglot Microservices architecture (.NET 10 / ABP Framework, Spring Boot 3.3 / Java 21, NestJS 11), distributed transaction orchestration via Apache Kafka (MassTransit Saga State Machine, Outbox/Inbox patterns), and dual frontends (Next.js 16 Customer Web & React 19 / Vite 8 Admin/Merchant Portal)."
+        "vi": "Dự án demo kiến trúc Polyglot Microservices (không phải sản phẩm hướng tới production-like), kết hợp .NET 10 (ABP Framework), Spring Boot 3.3 (Java 21) và NestJS 11, điều phối giao dịch phân tán qua Apache Kafka (MassTransit Saga State Machine, Outbox/Inbox Pattern) cùng 2 giao diện Next.js 16 (Customer Web) và React 19 + Vite 8 (Admin/Merchant Portal).",
+        "en": "Architecture-demo food delivery platform (built to showcase distributed design rather than a production-like product) using Polyglot Microservices (.NET 10 / ABP Framework, Spring Boot 3.3 / Java 21, NestJS 11), distributed transaction orchestration via Apache Kafka (MassTransit Saga State Machine, Outbox/Inbox patterns), and dual frontends (Next.js 16 Customer Web & React 19 / Vite 8 Admin/Merchant Portal)."
       },
       "technologies": [
         ".NET",
@@ -543,8 +543,8 @@
         "Docker"
       ],
       "description": {
-        "vi": "Hệ thống gồm 6 microservices backend phân bổ theo thế mạnh từng domain:\n- Identity Service (.NET 10/ABP): Quản lý IAM/RBAC & OpenIddict OIDC.\n- Order Service (.NET 10/ABP/MySQL): Điều phối Saga Orchestration qua MassTransit.\n- Payment Service & Inventory Service (Spring Boot 3.3): Xử lý uỷ quyền thanh toán Hexagonal và giữ chỗ tồn kho (Optimistic Locking JPA).\n- Catalog Service & API Gateway BFF (NestJS 11): Quản lý thực đơn, dynamic config 3 cấp (Redis -> Mongo -> Env), rate limit và JWKS validation.\n\nTầng Client bao gồm 2 phân hệ chính:\n- Customer Web App: Next.js 16 SSR kết hợp Leaflet GPS tracking.\n- Admin & Merchant Portal: React 19 + Vite 8 + TanStack Query 5 + Recharts.\n\nToàn bộ giao tiếp bất đồng bộ được thực hiện qua Apache Kafka, kết hợp với Transactional Outbox & Inbox Pattern nhằm đảm bảo tính toàn vẹn dữ liệu.",
-        "en": "The platform comprises 6 backend microservices aligned with domain strengths:\n- Identity Service (.NET 10/ABP): for IAM/RBAC & OpenIddict OIDC.\n- Order Service (.NET 10/ABP/MySQL): orchestrating distributed Sagas via MassTransit.\n- Payment & Inventory Services (Spring Boot 3.3): for Hexagonal payment workflows and high-concurrency stock reservation (JPA Optimistic Locking).\n- Catalog Service & API Gateway BFF (NestJS 11): managing menus, 3-tier dynamic config (Redis -> Mongo -> Env), rate limiting and JWKS edge validation.\n\nThe frontend layer features 2 main applications:\n- Customer Web App: Next.js 16 SSR + Leaflet live GPS tracking.\n- Admin & Merchant Portal: React 19 + Vite 8 + TanStack Query 5 + Recharts.\n\nAsynchronous event streams run on Apache Kafka using Transactional Outbox and Inbox patterns for guaranteed reliability."
+        "vi": "Lưu ý: Đây là dự án xây dựng với mục đích demo và thực hành kiến trúc phân tán, không phải sản phẩm hoàn chỉnh hướng tới môi trường production-like.\n\nHệ thống gồm 6 microservices backend phân bổ theo thế mạnh từng domain:\n- Identity Service (.NET 10/ABP): Quản lý IAM/RBAC & OpenIddict OIDC.\n- Order Service (.NET 10/ABP/MySQL): Điều phối Saga Orchestration qua MassTransit.\n- Payment Service & Inventory Service (Spring Boot 3.3): Xử lý uỷ quyền thanh toán Hexagonal và giữ chỗ tồn kho (Optimistic Locking JPA).\n- Catalog Service & API Gateway BFF (NestJS 11): Quản lý thực đơn, dynamic config 3 cấp (Redis -> Mongo -> Env), rate limit và JWKS validation.\n\nTầng Client bao gồm 2 phân hệ chính:\n- Customer Web App: Next.js 16 SSR kết hợp Leaflet GPS tracking.\n- Admin & Merchant Portal: React 19 + Vite 8 + TanStack Query 5 + Recharts.\n\nToàn bộ giao tiếp bất đồng bộ được thực hiện qua Apache Kafka, kết hợp với Transactional Outbox & Inbox Pattern nhằm đảm bảo tính toàn vẹn dữ liệu.",
+        "en": "Note: This project is built strictly as an architecture demo to showcase distributed system patterns, rather than a production-like commercial product.\n\nThe platform comprises 6 backend microservices aligned with domain strengths:\n- Identity Service (.NET 10/ABP): for IAM/RBAC & OpenIddict OIDC.\n- Order Service (.NET 10/ABP/MySQL): orchestrating distributed Sagas via MassTransit.\n- Payment & Inventory Services (Spring Boot 3.3): for Hexagonal payment workflows and high-concurrency stock reservation (JPA Optimistic Locking).\n- Catalog Service & API Gateway BFF (NestJS 11): managing menus, 3-tier dynamic config (Redis -> Mongo -> Env), rate limiting and JWKS edge validation.\n\nThe frontend layer features 2 main applications:\n- Customer Web App: Next.js 16 SSR + Leaflet live GPS tracking.\n- Admin & Merchant Portal: React 19 + Vite 8 + TanStack Query 5 + Recharts.\n\nAsynchronous event streams run on Apache Kafka using Transactional Outbox and Inbox patterns for guaranteed reliability."
       },
       "features": {
         "vi": [

@@ -3,13 +3,17 @@ import { gsap } from 'gsap'
 import { useTranslation } from 'react-i18next'
 import { scrollToElement } from '../../utils/helpers'
 import DocumentsModal from '../../components/common/DocumentsModal'
+import OrbitalTrajectory from '../../components/common/OrbitalTrajectory'
 import { typography } from '../../config/typography'
 
 /**
- * HeroSection Component (SpaceX Aesthetic)
- * 
- * Fullscreen cinematic hero section inspired by the SpaceX homepage.
- * Built with layered gradients, starfield particles, and fail-safe GSAP entrance.
+ * HeroSection Component (Master-Timeline SpaceX Earth Orbital Stage)
+ *
+ * Built per .skills/gsap-web, .skills/60fps-animation & .skills/accessible-animation:
+ * - Single coordinated GSAP master timeline with masked line-wipe headline reveal
+ * - Tiered gsap.matchMedia() gating (full 3D/parallax vs 150ms opacity fade)
+ * - Live 60fps mouse-steered orbital horizon parallax using gsap.quickTo
+ * - 3D rotating wireframe planet & satellite trajectories (OrbitalGlobe3D)
  */
 export default function HeroSection({ onExploreClick }) {
   const { i18n } = useTranslation('portfolio')
@@ -17,179 +21,226 @@ export default function HeroSection({ onExploreClick }) {
   const [isDocsModalOpen, setIsDocsModalOpen] = useState(false)
 
   const heroRef = useRef(null)
-  const contentRef = useRef(null)
-  const scrollIndicatorRef = useRef(null)
+  const roleRef = useRef(null)
+  const titleRef = useRef(null)
+  const sloganRef = useRef(null)
+  const actionsRef = useRef(null)
+  const horizonRef = useRef(null)
+  const atmosphereRef = useRef(null)
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      const elements = contentRef.current?.children ? Array.from(contentRef.current.children) : []
+    const root = heroRef.current
+    if (!root) return
 
-      if (elements.length > 0) {
-        gsap.fromTo(
-          elements,
-          {
-            opacity: 0,
-            y: 35,
-          },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1.0,
-            stagger: 0.15,
-            ease: 'power3.out',
-            delay: 0.1,
-          }
-        )
-      }
+    const mm = gsap.matchMedia(root)
 
-      if (scrollIndicatorRef.current) {
-        gsap.fromTo(
-          scrollIndicatorRef.current,
-          { opacity: 0, y: -10 },
-          { opacity: 1, y: 0, duration: 0.8, delay: 0.6, ease: 'power2.out' }
-        )
+    mm.add(
+      {
+        motionOK: '(prefers-reduced-motion: no-preference)',
+        motionReduce: '(prefers-reduced-motion: reduce)',
+        finePointer: '(pointer: fine)',
+      },
+      (context) => {
+        const { motionOK, finePointer } = context.conditions
 
-        gsap.to(scrollIndicatorRef.current, {
-          y: 8,
-          repeat: -1,
-          yoyo: true,
-          duration: 1.0,
-          ease: 'power1.inOut',
-          delay: 1.4,
+        if (!motionOK) {
+          // Tier 2 reduced-motion: soft 160ms opacity reveal, zero spatial travel
+          gsap.fromTo(
+            [roleRef.current, titleRef.current, sloganRef.current, actionsRef.current],
+            { opacity: 0 },
+            { opacity: 1, duration: 0.16, stagger: 0.04, ease: 'power1.out' }
+          )
+          return
+        }
+
+        // Single orchestrated GSAP master timeline (per .skills/gsap-web)
+        const tl = gsap.timeline({
+          defaults: { ease: 'power3.out', duration: 0.75 },
         })
-      }
-    }, heroRef)
 
-    return () => ctx.revert()
+        tl.from(horizonRef.current, {
+          y: 68,
+          opacity: 0,
+          duration: 1.25,
+          clearProps: 'opacity',
+        })
+          .from(
+            atmosphereRef.current,
+            { opacity: 0, duration: 1.35, ease: 'power2.out' },
+            '<'
+          )
+          .from(
+            roleRef.current,
+            { y: 16, opacity: 0, duration: 0.55, clearProps: 'transform' },
+            '-=0.9'
+          )
+          .from(
+            titleRef.current,
+            {
+              yPercent: 130,
+              opacity: 0,
+              duration: 0.9,
+              ease: 'power4.out',
+              clearProps: 'transform,opacity',
+            },
+            '-=0.35'
+          )
+          .from(
+            sloganRef.current,
+            { y: 18, opacity: 0, duration: 0.65, clearProps: 'transform' },
+            '-=0.55'
+          )
+          .from(
+            actionsRef.current?.children ? Array.from(actionsRef.current.children) : [],
+            {
+              y: 14,
+              opacity: 0,
+              stagger: 0.1,
+              duration: 0.5,
+              clearProps: 'transform',
+            },
+            '-=0.4'
+          )
+
+        // Damped 60fps pointer parallax on Earth horizon (fine pointers only)
+        if (finePointer && horizonRef.current) {
+          const moveHorizonX = gsap.quickTo(horizonRef.current, 'x', {
+            duration: 1.0,
+            ease: 'power3.out',
+          })
+          const moveHorizonY = gsap.quickTo(horizonRef.current, 'y', {
+            duration: 1.0,
+            ease: 'power3.out',
+          })
+
+          const handlePointerMove = (e) => {
+            const normX = (e.clientX / window.innerWidth - 0.5) * -26
+            const normY = (e.clientY / window.innerHeight - 0.5) * -12
+            moveHorizonX(normX)
+            moveHorizonY(normY)
+          }
+
+          window.addEventListener('pointermove', handlePointerMove, { passive: true })
+          return () => {
+            window.removeEventListener('pointermove', handlePointerMove)
+          }
+        }
+      }
+    )
+
+    return () => mm.revert()
   }, [])
 
-  const handleScrollDown = () => {
+  const handleExplore = () => {
     if (onExploreClick) {
       onExploreClick()
       return
     }
-    scrollToElement('about', 80)
+    scrollToElement('projects', 0)
   }
 
   const roleText =
     currentLang === 'vi'
-      ? 'LẬP TRÌNH VIÊN'
-      : 'SOFTWARE ENGINEER'
+      ? 'Kỹ sư Phần mềm, Cần Thơ, Việt Nam'
+      : 'Software Engineer, Can Tho, Vietnam'
 
   const heroHeading =
-    currentLang === 'vi'
-      ? 'DƯƠNG ĐOÀN THUẬN'
-      : 'DUONG DOAN THUAN'
+    currentLang === 'vi' ? 'DƯƠNG ĐOÀN THUẬN' : 'DUONG DOAN THUAN'
 
-  const missionText =
+  const positioningText =
     currentLang === 'vi'
-      ? 'PHÁT TRIỂN HỆ THỐNG TOÀN DIỆN: BACKEND HIỆU NĂNG CAO, KIẾN TRÚC PHÂN TÁN VÀ GIAO DIỆN HIỆN ĐẠI, MƯỢT MÀ'
-      : 'END-TO-END SYSTEM ENGINEERING: HIGH-PERFORMANCE BACKEND, DISTRIBUTED ARCHITECTURE & SEAMLESS MODERN FRONTENDS.'
+      ? 'Viết code bằng Sting dâu, đẩy lên production bằng niềm tin.'
+      : 'Powered by strawberry Sting, deployed to production on pure faith.'
 
   return (
     <section
+      id="hero"
       ref={heroRef}
-      className="relative min-h-screen min-h-[100dvh] w-full overflow-hidden bg-transparent text-white select-none flex flex-col justify-center"
+      className="relative w-full min-h-[100dvh] h-[100dvh] flex flex-col justify-center items-center overflow-hidden bg-transparent"
+      style={{
+        paddingTop: 'var(--header-height)',
+        paddingBottom: '10dvh',
+      }}
     >
-      {/* ─── Layered Cosmic & Tech Backgrounds (SpaceX Minimal with 135° Diagonal Reveal) ── */}
-      {/* 1. Diagonal Translucent Dark Gradient behind Left / Top-Left Typography */}
+      {/* Breathing Earth Orbital Atmosphere Layers */}
+      <div ref={atmosphereRef} aria-hidden="true" className="absolute inset-0 pointer-events-none">
+        <div
+          className="absolute inset-0 motion-safe:animate-horizon-breathe"
+          style={{ background: 'var(--earth-atmosphere-outer)' }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{ background: 'var(--earth-atmosphere-core)' }}
+        />
+      </div>
+
+      {/* Interactive Parallax Planetary Curvature Silhouette */}
       <div
-        className="absolute inset-0 pointer-events-none transition-all duration-700"
+        ref={horizonRef}
+        aria-hidden="true"
+        className="absolute left-[-42%] right-[-42%] sm:left-[-26%] sm:right-[-26%] lg:left-[-18%] lg:right-[-18%] bottom-[-55dvh] sm:bottom-[-58dvh] h-[66dvh] sm:h-[70dvh] rounded-[50%] pointer-events-none"
         style={{
-          background:
-            'linear-gradient(135deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.72) 32%, rgba(0,0,0,0.2) 55%, transparent 72%)',
+          background: 'var(--earth-planet-body)',
+          boxShadow: 'var(--earth-rim-shadow)',
         }}
       />
 
-      {/* 2. SpaceX Rocket Wallpaper (Fades out diagonally to reveal cosmic background in bottom-right) */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-35 mix-blend-screen transform scale-105 transition-transform duration-1000 pointer-events-none"
-        style={{
-          backgroundImage: `url('https://images.unsplash.com/photo-1517976487507-5b62b1b38f87?q=80&w=2000&auto=format&fit=crop')`,
-          maskImage:
-            'linear-gradient(135deg, black 0%, black 25%, rgba(0,0,0,0.4) 48%, transparent 68%)',
-          WebkitMaskImage:
-            'linear-gradient(135deg, black 0%, black 25%, rgba(0,0,0,0.4) 48%, transparent 68%)',
-        }}
-      />
+      {/* SpaceX Orbital Telemetry Trajectory Arc & MotionPath Beacon */}
+      <OrbitalTrajectory />
 
-      {/* 3. Subtle Top-Edge Vignette for Clean Navbar Integration */}
-      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/75 to-transparent pointer-events-none" />
+      {/* Centered Monumental SpaceX Content */}
+      <div className="editorial-container relative z-10">
+        <div
+          className="w-full flex flex-col items-center text-center min-w-0"
+          style={{ gap: 'var(--space-5)' }}
+        >
+          <p ref={roleRef} className={typography.hero.role}>
+            {roleText}
+          </p>
 
-      {/* ─── Content: Vertically Centered with SpaceX Left-Aligned Typography ─── */}
-      <div
-        ref={contentRef}
-        className="relative z-10 w-full max-w-[1800px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 py-16 sm:py-20 flex flex-col items-start text-left space-y-3 sm:space-y-4 my-auto"
-      >
-        {/* Mission Subtitle */}
-        <p className={typography.hero.role}>
-          {roleText}
-        </p>
+          {/* Masked line-wipe container with generous vertical clearance for Vietnamese diacritics */}
+          <div className="overflow-hidden w-full py-3 sm:py-4">
+            <h1
+              ref={titleRef}
+              className="font-display font-extrabold uppercase tracking-[-0.025em] leading-[1.12] w-full"
+              style={{
+                fontSize: 'var(--text-hero)',
+                color: 'var(--ink-primary)',
+              }}
+            >
+              {heroHeading}
+            </h1>
+          </div>
 
-        {/* Main Headline (Configured via typography.hero.name) */}
-        <h1 className={typography.hero.name}>
-          {heroHeading}
-        </h1>
-
-        {/* Mission / Bio statement (Configured via typography.hero.slogan) */}
-        <p className={typography.hero.slogan}>
-          {missionText}
-        </p>
-
-        {/* Action Buttons: SpaceX Signature High-Contrast Style */}
-        <div className="pt-2 sm:pt-4 flex flex-wrap items-center gap-3 sm:gap-4 z-20">
-          <button
-            type="button"
-            onClick={handleScrollDown}
-            className={`px-6 sm:px-8 py-3 rounded-none sm:rounded-sm bg-white hover:bg-zinc-200 ${typography.hero.primaryButton} transition-all cursor-pointer flex items-center gap-2 active:scale-95 shadow-none`}
+          <p
+            ref={sloganRef}
+            className={`${typography.hero.slogan} mx-auto`}
+            style={{ maxWidth: '46ch' }}
           >
-            <span>{currentLang === 'vi' ? 'KHÁM PHÁ DỰ ÁN' : 'EXPLORE PROJECTS'}</span>
-            <span>↓</span>
-          </button>
+            {positioningText}
+          </p>
 
-          <button
-            type="button"
-            onClick={() => setIsDocsModalOpen(true)}
-            className={`px-6 sm:px-8 py-3 rounded-none sm:rounded-sm bg-transparent hover:bg-white hover:text-black ${typography.hero.secondaryButton} border border-white/60 hover:border-white transition-all cursor-pointer flex items-center gap-2 backdrop-blur-sm active:scale-95 shadow-none`}
+          <div
+            ref={actionsRef}
+            className="flex flex-wrap items-center justify-center gap-3 sm:gap-4"
+            style={{ paddingTop: 'var(--space-4)' }}
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            <span>{currentLang === 'vi' ? 'TẢI CV & BẢNG ĐIỂM' : 'RESUME & TRANSCRIPT'}</span>
-          </button>
+            <button type="button" onClick={handleExplore} className="btn-solid">
+              {currentLang === 'vi' ? 'Khám phá dự án' : 'Explore projects'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsDocsModalOpen(true)}
+              className="btn-hairline"
+            >
+              {currentLang === 'vi' ? 'Hồ sơ & Bảng điểm' : 'Resume & Transcript'}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* ─── Scroll Down Bouncing Arrow (Bottom Center) ─────────────────────── */}
-      <div
-        ref={scrollIndicatorRef}
-        onClick={handleScrollDown}
-        className="absolute bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 cursor-pointer p-2 text-white/80 hover:text-white transition-colors"
-        role="button"
-        tabIndex={0}
-        aria-label="Scroll to content"
-      >
-        <div className="flex flex-col items-center gap-1">
-          <span className={typography.hero.scrollIndicator}>
-            SCROLL
-          </span>
-          <svg
-            className="w-5 h-5 sm:w-6 sm:h-6 animate-pulse"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M19 9l-7 7-7-7"
-            />
-          </svg>
-        </div>
-      </div>
-
-      {/* ─── Documents Modal ──────────────────────────────────────────────── */}
+      {/* Documents Modal */}
       <DocumentsModal
         isOpen={isDocsModalOpen}
         onClose={() => setIsDocsModalOpen(false)}

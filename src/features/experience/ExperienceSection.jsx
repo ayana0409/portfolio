@@ -1,102 +1,30 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import React, { useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import portfolioData from '../../data/portfolioData.json'
 import { resolveProjectImage } from '../../utils/helpers'
 import useModalHistory from '../../hooks/useModalHistory'
+import { useGSAPFadeUp } from '../../hooks/useGSAPAnimations'
+import { use3DTilt } from '../../hooks/use3DTilt'
 import { typography } from '../../config/typography'
 
 /**
- * ExperienceSection Component (Career & Work Experience Showcase)
- * 
- * Modeled strictly after the 3D Project Book concept:
- * - 2/3 description & role information + 1/3 visual preview card
- * - Expandable Deep-Dive Drawer (taking 2/3 of viewport width)
- * - Isolated scrolling, full dark theme aesthetics, zero overflow (fits 100vh)
+ * ExperienceSection Component (Full-Color SpaceX Full-Bleed Backdrop + Flight-Deck Overlay)
+ *
+ * - Desktop (lg+): Full-color crossfading backdrop across 100% of the viewport with
+ *   Earth Limb Blue active indicator and translucent dark-steel telemetry plate on the lower-right.
+ * - Mobile (< lg): Background preview hidden; crisp tappable role list opens the Deep-Dive Drawer.
  */
 export default function ExperienceSection() {
-  const { t, i18n } = useTranslation('portfolio')
+  const { i18n } = useTranslation('portfolio')
   const currentLang = i18n.language === 'en' ? 'en' : 'vi'
+  const sectionRef = useGSAPFadeUp({ delay: 0.05, stagger: 0.08 })
+  const plateTiltRef = use3DTilt({ maxTilt: 5, perspective: 1100 })
 
   const experiences = portfolioData.experiences || []
-  const totalExperiences = experiences.length
-
-  const [currentIndex, setCurrentIndex] = useState(0)
+  const [activeIndex, setActiveIndex] = useState(0)
   const [selectedExperience, setSelectedExperience] = useState(null)
   const [isClosingDrawer, setIsClosingDrawer] = useState(false)
-  const [isFlipping, setIsFlipping] = useState(false)
 
-  const drawerRef = useRef(null)
-  const containerRef = useRef(null)
-  const touchStartX = useRef(0)
-  const touchEndX = useRef(0)
-
-  const currentExp = experiences[currentIndex] || experiences[0]
-
-  // Handlers for next / prev experience pagination
-  const handleNext = () => {
-    if (isFlipping) return
-    setIsFlipping(true)
-    setCurrentIndex((prev) => (prev + 1 >= totalExperiences ? 0 : prev + 1))
-    setTimeout(() => setIsFlipping(false), 450)
-  }
-
-  const handlePrev = () => {
-    if (isFlipping) return
-    setIsFlipping(true)
-    setCurrentIndex((prev) => (prev - 1 < 0 ? totalExperiences - 1 : prev - 1))
-    setTimeout(() => setIsFlipping(false), 450)
-  }
-
-  const handleJumpToExperience = (index) => {
-    if (isFlipping || index === currentIndex) return
-    setIsFlipping(true)
-    setCurrentIndex(index)
-    setTimeout(() => setIsFlipping(false), 450)
-  }
-
-  // Touch swipe support for mobile
-  const handleTouchStart = (e) => {
-    touchStartX.current = e.changedTouches[0].screenX
-  }
-
-  const handleTouchEnd = (e) => {
-    touchEndX.current = e.changedTouches[0].screenX
-    const deltaX = touchStartX.current - touchEndX.current
-    if (Math.abs(deltaX) > 45) {
-      if (deltaX > 0) {
-        handleNext()
-      } else {
-        handlePrev()
-      }
-    }
-  }
-
-  // Keyboard navigation (ArrowLeft / ArrowRight) when experience section is in view
-  useEffect(() => {
-    const handleArrowKeys = (e) => {
-      if (selectedExperience) return
-      if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return
-
-      const rect = containerRef.current?.getBoundingClientRect()
-      if (!rect) return
-      const isVisibleOnScreen = rect.top < window.innerHeight * 0.6 && rect.bottom > window.innerHeight * 0.4
-
-      if (isVisibleOnScreen) {
-        if (e.key === 'ArrowLeft') {
-          e.preventDefault()
-          handlePrev()
-        } else if (e.key === 'ArrowRight') {
-          e.preventDefault()
-          handleNext()
-        }
-      }
-    }
-
-    window.addEventListener('keydown', handleArrowKeys)
-    return () => window.removeEventListener('keydown', handleArrowKeys)
-  }, [selectedExperience, totalExperiences])
-
-  // Open & Close Details Drawer with smooth exit transition
   const handleOpenDetail = (exp) => {
     setIsClosingDrawer(false)
     setSelectedExperience(exp)
@@ -108,14 +36,18 @@ export default function ExperienceSection() {
     setTimeout(() => {
       setSelectedExperience(null)
       setIsClosingDrawer(false)
-    }, 250)
+    }, 220)
   }, [isClosingDrawer, selectedExperience])
 
-  // Intercept mobile back button to close modal instead of exiting page, and hide navbar
   useModalHistory(Boolean(selectedExperience), handleCloseDetail, 'experience')
 
+  if (!experiences.length) return null
 
-  if (!experiences || experiences.length === 0) return null
+  const activeExp = experiences[activeIndex] || experiences[0]
+  const activeCompany = activeExp.company?.[currentLang] || activeExp.company?.vi || ''
+  const activePeriod = activeExp.period?.[currentLang] || activeExp.period?.vi || ''
+  const activeLocation = activeExp.location?.[currentLang] || activeExp.location?.vi || ''
+  const activeSummary = activeExp.summary?.[currentLang] || activeExp.summary?.vi || ''
 
   const selectedResponsibilities =
     selectedExperience?.responsibilities?.[currentLang] ||
@@ -129,298 +61,221 @@ export default function ExperienceSection() {
   return (
     <section
       id="experience"
-      ref={containerRef}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-      className="relative min-h-screen min-h-[100dvh] md:h-[100dvh] w-full overflow-hidden flex flex-col justify-center md:justify-between items-center pt-14 pb-2 sm:pt-16 sm:pb-3 md:pt-18 md:pb-3.5 px-3.5 sm:px-6 md:px-8 lg:px-10 max-w-[1920px] mx-auto select-none gap-2 xs:gap-2.5 sm:gap-3 md:gap-2.5"
+      ref={sectionRef}
+      className="relative w-full min-h-[100dvh] h-[100dvh] flex flex-col justify-between hairline-top overflow-hidden"
+      style={{ paddingTop: 'calc(var(--header-height) + var(--space-8))' }}
     >
-      {/* ─── Section Header (Always Clear & Uncompressed) ───────────────────── */}
-      <div className="text-center space-y-0.5 sm:space-y-1 relative z-10 w-full flex-shrink-0">
-        <div className={`inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-zinc-900/90 border border-white/20 ${typography.experience.sectionBadge}`}>
-          <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-          <span>03 / CAREER & WORK EXPERIENCE</span>
-        </div>
-
-        <h2 className={typography.experience.sectionTitle}>
-          {currentLang === 'vi' ? 'KINH NGHIỆM LÀM VIỆC' : 'WORK EXPERIENCE'}
-        </h2>
-
-        <p className={typography.experience.sectionSubtitle}>
-          {currentLang === 'vi'
-            ? 'HÀNH TRÌNH PHÁT TRIỂN NĂNG LỰC KỸ THUẬT VÀ ĐÓNG GÓP THỰC TẾ TRONG DOANH NGHIỆP'
-            : 'PROFESSIONAL ENGINEERING JOURNEY & MEASURABLE BUSINESS IMPACT'}
-        </p>
+      {/* ── 100% Full-Bleed Full-Color Crossfading Backdrop (Desktop Only) ── */}
+      <div aria-hidden="true" className="hidden lg:block absolute inset-0 z-0 pointer-events-none overflow-hidden">
+        {experiences.map((exp, idx) => {
+          const url = resolveProjectImage(exp.coverImage)
+          if (!url) return null
+          const isCurrent = idx === activeIndex
+          return (
+            <img
+              key={exp.id || idx}
+              src={url}
+              alt=""
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover object-center saturate-[0.9] contrast-105 brightness-[0.64] transition-[opacity,transform] duration-700 motion-reduce:transition-none"
+              style={{
+                opacity: isCurrent ? 1 : 0,
+                transform: isCurrent ? 'scale(1)' : 'scale(1.04)',
+              }}
+            />
+          )
+        })}
+        <div className="absolute inset-0" style={{ background: 'var(--scrim-stage-full)' }} />
+        <div className="absolute inset-0" style={{ background: 'var(--scrim-stage-vertical)' }} />
       </div>
 
-      {/* ─── Interactive Career Showcase Slider (Horizontal Slide & Compact Spacing) ────── */}
-      <div className="w-full relative z-10 flex-shrink-0 md:flex-1 my-0 md:my-auto py-0.5 sm:py-1.5 flex items-center justify-center min-h-[460px] xs:min-h-[500px] sm:min-h-[540px] md:min-h-0 overflow-hidden">
+      {/* Top Section Header */}
+      <div className="editorial-container relative z-10 pb-6 shrink-0" data-animate>
+        <div className="space-y-1.5">
+          <span className="text-xs font-mono font-medium" style={{ color: 'var(--accent-limb)' }}>
+            03
+          </span>
+          <h2 className={typography.section.title}>
+            {currentLang === 'vi' ? 'Kinh nghiệm làm việc' : 'Work Experience'}
+          </h2>
+        </div>
+      </div>
+
+      {/* Full-Bleed Foreground Stage */}
+      <div className="editorial-container relative z-10 flex-1 flex flex-col justify-between pb-10 sm:pb-14">
         <div
-          className="w-full h-full flex transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]"
-          style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+          className="grid grid-cols-1 lg:grid-cols-12 items-end flex-1"
+          style={{ gap: 'clamp(2rem, 5vw, 5rem)' }}
+          data-animate
         >
-          {experiences.map((exp, idx) => {
-            const role = exp.role?.[currentLang] || exp.role?.vi || ''
-            const company = exp.company?.[currentLang] || exp.company?.vi || ''
-            const period = exp.period?.[currentLang] || exp.period?.vi || ''
-            const location = exp.location?.[currentLang] || exp.location?.vi || ''
-            const summary = exp.summary?.[currentLang] || exp.summary?.vi || ''
-            const coverUrl = resolveProjectImage(exp.coverImage)
-            const isCurrent = idx === currentIndex
+          {/* Left Column: Scrollable Role Index */}
+          <div
+            className="lg:col-span-5 self-start hairline-top min-w-0 max-h-[64dvh] lg:max-h-[58dvh] overflow-y-auto overscroll-auto custom-scrollbar pr-1"
+            onWheel={(e) => {
+              const el = e.currentTarget
+              const canScrollUp = e.deltaY < 0 && el.scrollTop > 0
+              const canScrollDown =
+                e.deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1
+              if (canScrollUp || canScrollDown) {
+                e.stopPropagation()
+              }
+            }}
+          >
+            {experiences.map((exp, idx) => {
+              const role = exp.role?.[currentLang] || exp.role?.vi || ''
+              const company = exp.company?.[currentLang] || exp.company?.vi || ''
+              const period = exp.period?.[currentLang] || exp.period?.vi || ''
+              const isActive = idx === activeIndex
 
-            return (
-              <div
-                key={exp.id || idx}
-                className="w-full h-full flex-shrink-0 px-0.5 sm:px-1 flex items-center justify-center"
-                aria-hidden={!isCurrent}
-              >
-                <div
-                  data-lens-card="true"
-                  className="optical-lens-card borderless-desktop relative w-full h-full min-h-[460px] xs:min-h-[500px] sm:min-h-[540px] md:min-h-[440px] max-h-[580px] xs:max-h-[620px] lg:max-h-[640px] xl:max-h-[700px] 2xl:max-h-[760px] rounded-xl sm:rounded-2xl p-3.5 xs:p-4 sm:p-6 md:p-7 lg:p-8 flex flex-col justify-between overflow-hidden shadow-2xl md:shadow-none border border-white/[0.08] md:border-none hover:border-white/20 md:hover:border-none transition-all duration-500 bg-zinc-950 md:bg-transparent backdrop-blur-none md:backdrop-blur-none"
+              return (
+                <button
+                  key={exp.id || idx}
+                  type="button"
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onFocus={() => setActiveIndex(idx)}
+                  onClick={() => {
+                    setActiveIndex(idx)
+                    handleOpenDetail(exp)
+                  }}
+                  className={`w-full text-left py-4 sm:py-5 hairline-bottom cursor-pointer transition-[opacity,transform,border-color] duration-200 flex flex-col gap-1.5 opacity-100 ${
+                    isActive ? 'lg:opacity-100 lg:translate-x-1' : 'lg:opacity-45'
+                  }`}
+                  style={{
+                    borderLeft: isActive
+                      ? '2px solid var(--accent-limb)'
+                      : '2px solid transparent',
+                    paddingLeft: 'var(--space-4)',
+                  }}
                 >
-                  {/* Desktop Full-bleed Translucent Cover Image with Diagonal 135deg Mask & Hover Color Trigger */}
-                  {coverUrl && (
-                    <div
-                      onClick={() => handleOpenDetail(exp)}
-                      className="hidden md:block group/image absolute inset-0 z-[5] overflow-hidden cursor-pointer"
-                      style={{
-                        clipPath: 'polygon(15% 0%, 100% 0%, 100% 100%, 0% 100%)',
-                        maskImage:
-                          'linear-gradient(135deg, transparent 0%, transparent 18%, rgba(0,0,0,0.3) 38%, black 62%, black 85%, transparent 100%)',
-                        WebkitMaskImage:
-                          'linear-gradient(135deg, transparent 0%, transparent 18%, rgba(0,0,0,0.3) 38%, black 62%, black 85%, transparent 100%)',
-                      }}
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span
+                      className="text-xs sm:text-sm font-mono"
+                      style={{ color: isActive ? 'var(--accent-limb)' : 'var(--ink-muted)' }}
                     >
-                      <img
-                        src={coverUrl}
-                        alt={role}
-                        className="w-full h-full object-cover object-right sm:object-[center_right] filter grayscale contrast-110 brightness-[0.78] group-hover/image:brightness-90 opacity-35 group-hover/image:opacity-85 group-hover/image:grayscale-0 group-hover/image:scale-105 transition-all duration-700 ease-out"
-                      />
-
-                      {/* Dark overlay to tone down brightness & blend with deep black background */}
-                      <div className="absolute inset-0 bg-black/50 group-hover/image:bg-black/30 transition-colors duration-700 pointer-events-none z-10" />
-
-                      {/* Strong edge fade gradients to dissolve edges smoothly into black background */}
-                      <div className="absolute inset-0 bg-gradient-to-l from-black/90 via-transparent to-transparent pointer-events-none z-10" />
-                      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80 pointer-events-none z-10" />
-                    </div>
-                  )}
-
-                  {/* Desktop Translucent Dark Glass behind Text */}
-                  <div
-                    className="hidden md:block absolute inset-0 z-0 pointer-events-none transition-all duration-700"
-                    style={{
-                      background:
-                        'linear-gradient(135deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.65) 35%, rgba(0,0,0,0.2) 60%, transparent 80%)',
-                    }}
-                  />
-
-                  {/* Header Metadata (Single source of truth for Location, Company & Period) */}
-                  <div className="relative z-10 flex items-center justify-between border-b border-zinc-800/80 pb-2 sm:pb-3 mb-1 sm:mb-2 flex-wrap gap-1.5 sm:gap-2">
-                    <div className="flex items-center gap-1.5 sm:gap-3 flex-wrap">
-                      <span className={`px-2 sm:px-2.5 py-0.5 rounded-none bg-white ${typography.experience.typeBadge}`}>
-                        {exp.type?.toUpperCase()}
-                      </span>
-                      <span className={typography.experience.company}>
-                        {company}
-                      </span>
-                      <span className={typography.experience.period}>
-                        • {period}
-                      </span>
-                    </div>
-
-                    <div className={`flex items-center gap-1.5 ${typography.experience.location}`}>
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      <span>{location}</span>
-                    </div>
+                      {period}
+                    </span>
+                    <span className="hidden sm:inline text-xs font-sans" style={{ color: 'var(--ink-muted)' }}>
+                      {exp.type === 'fulltime'
+                        ? currentLang === 'vi'
+                          ? 'Toàn thời gian'
+                          : 'Full-time'
+                        : currentLang === 'vi'
+                          ? 'Thực tập'
+                          : 'Internship'}
+                    </span>
                   </div>
 
-                  {/* Body: Mobile splits into Top-Info + Bottom-Image; Desktop keeps expansive Left-Info */}
-                  <div className="relative z-10 my-auto py-1 sm:py-2 flex flex-col md:flex-row items-center w-full md:pointer-events-none">
-                    {/* Top Half on Mobile / Left Column on Desktop */}
-                    <div className="w-full md:w-[56%] lg:w-[54%] xl:w-[50%] space-y-1.5 xs:space-y-2 sm:space-y-3 lg:space-y-3.5 text-left pr-0 md:pr-6 md:pointer-events-auto">
-                      <div>
-                        <h3 className={typography.experience.role}>
-                          {role}
-                        </h3>
-                      </div>
+                  <h3 className={typography.experience.role}>{role}</h3>
+                  <p className={typography.experience.company}>{company}</p>
+                </button>
+              )
+            })}
+          </div>
 
-                      {/* Summary Description */}
-                      <p className={typography.experience.summary}>
-                        {summary}
-                      </p>
+          {/* Right Column: 3D-Tilting Flight-Deck Translucent Telemetry Plate (Desktop Only) */}
+          <div
+            ref={plateTiltRef}
+            className="hidden lg:block lg:col-span-7 min-w-0 max-w-2xl lg:ml-auto hover:will-change-transform"
+          >
+            <div
+              key={activeExp.id || activeIndex}
+              className="hud-brackets flex flex-col items-start justify-end space-y-5 p-7 backdrop-blur-md motion-safe:animate-plate-reveal"
+              style={{
+                backgroundColor: 'var(--surface-plate)',
+                borderTop: '1px solid var(--accent-limb-soft)',
+                borderLeft: '1px solid var(--border-hairline)',
+                borderRight: '1px solid var(--border-hairline)',
+                borderBottom: '1px solid var(--border-hairline)',
+              }}
+            >
+            <div className="w-full flex items-baseline justify-between gap-4">
+              <span className="text-sm font-sans font-medium" style={{ color: 'var(--ink-primary)' }}>
+                {activeCompany}, {activeLocation}
+              </span>
+              <span className="text-xs font-mono" style={{ color: 'var(--accent-limb)' }}>
+                {activePeriod}
+              </span>
+            </div>
 
-                      {/* Technologies */}
-                      <div className="space-y-1 sm:space-y-1.5 pt-0.5 sm:pt-1">
-                        <span className={typography.experience.techHeading}>
-                          CORE TECHNOLOGIES:
-                        </span>
-                        <div className="flex flex-wrap gap-1 sm:gap-1.5">
-                          {exp.technologies?.slice(0, 7).map((tech) => (
-                            <span
-                              key={tech}
-                              className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-none bg-black/60 border border-zinc-800 hover:border-white transition-colors ${typography.experience.techBadge}`}
-                            >
-                              {tech}
-                            </span>
-                          ))}
-                          {exp.technologies?.length > 7 && (
-                            <span className="text-[9px] sm:text-[11px] font-mono px-2 py-0.5 sm:py-1 rounded-none bg-zinc-900/80 text-white border border-zinc-700">
-                              +{exp.technologies.length - 7} more
-                            </span>
-                          )}
-                        </div>
-                      </div>
+            <p className="text-base font-sans leading-relaxed line-clamp-3" style={{ color: 'var(--ink-secondary)' }}>
+              {activeSummary}
+            </p>
 
-                      {/* Action Button */}
-                      <div className="pt-1 sm:pt-2.5 flex items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenDetail(exp)}
-                          className={`w-full sm:w-auto justify-center px-4 sm:px-7 py-1.5 xs:py-2 sm:py-2.5 rounded-none bg-white hover:bg-zinc-200 active:scale-95 transition-all duration-200 cursor-pointer flex items-center gap-2 ${typography.experience.detailButton}`}
-                        >
-                          <span>{currentLang === 'vi' ? 'XEM CHI TIẾT' : 'VIEW DETAILS'}</span>
-                          <span>→</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Bottom Half on Mobile: Dedicated clear, framed image */}
-                    {coverUrl && (
-                      <div
-                        onClick={() => handleOpenDetail(exp)}
-                        className="md:hidden relative w-full h-[150px] xs:h-[180px] sm:h-[210px] rounded-lg overflow-hidden border border-white/10 mt-2.5 cursor-pointer group/mobile-img flex-shrink-0 pointer-events-auto"
-                      >
-                        <img
-                          src={coverUrl}
-                          alt={role}
-                          className="w-full h-full object-cover object-center group-hover/mobile-img:scale-105 transition-transform duration-500"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none'
-                          }}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
-                        <div className="absolute bottom-1.5 right-2 px-2 py-0.5 rounded bg-black/70 text-[9px] font-mono text-zinc-300 border border-white/10 flex items-center gap-1">
-                          <span>TAP TO EXPAND</span>
-                          <span>↗</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
+            <div className="w-full flex flex-wrap items-center justify-between gap-4 pt-2 hairline-top">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 pt-3">
+                {activeExp.technologies?.map((tech) => (
+                  <span key={tech} className="text-xs sm:text-sm font-mono" style={{ color: 'var(--ink-primary)' }}>
+                    {tech}
+                  </span>
+                ))}
               </div>
-            )
-          })}
-        </div>
-      </div>
 
-      {/* ─── Bottom Navigation Controls (Synchronized Full-Width Footer, buttons placed at the very edge) ─────── */}
-      <div className="relative z-10 w-full flex items-center justify-between pt-1.5 xs:pt-2 pb-1 border-t border-zinc-800/80 gap-2 flex-shrink-0 px-0.5 sm:px-0">
-        {/* Left: Keyboard & Gesture Hint */}
-        <div className="hidden lg:flex items-center text-[10px] sm:text-[11px] font-mono text-zinc-400 tracking-wider">
-          <span>
-            USE <kbd className="px-1 py-0.5 rounded-none bg-zinc-900 border border-zinc-800 text-white font-mono">←</kbd> / <kbd className="px-1 py-0.5 rounded-none bg-zinc-900 border border-zinc-800 text-white font-mono">→</kbd> OR SWIPE
-          </span>
-        </div>
-
-        {/* Center: Current / Total Experience + Quick Jump Dots */}
-        <div className="flex items-center gap-1.5 sm:gap-3 text-xs font-mono">
-          <span className={typography.experience.pagination}>
-            EXP <span className="text-white font-bold text-xs sm:text-sm">0{currentIndex + 1}</span> / 0{totalExperiences}
-          </span>
-          <div className="flex gap-1 sm:gap-1.5 items-center">
-            {experiences.map((_, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => handleJumpToExperience(idx)}
-                className={`h-1.5 sm:h-2 transition-all duration-300 rounded-none cursor-pointer ${
-                  idx === currentIndex
-                    ? 'w-3.5 sm:w-6 bg-white'
-                    : 'w-1.5 sm:w-2 bg-zinc-800 hover:bg-zinc-600'
-                }`}
-                aria-label={`Jump to experience ${idx + 1}`}
-              />
-            ))}
+                <button
+                  type="button"
+                  onClick={() => handleOpenDetail(activeExp)}
+                  className="btn-solid !py-2.5 !px-6 mt-3 shrink-0"
+                >
+                  {currentLang === 'vi' ? 'Xem chi tiết' : 'View details'}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-
-        {/* Right: Prev & Next Buttons (Placed at the very edge) */}
-        <div className="flex items-center gap-1 sm:gap-2.5">
-          <button
-            type="button"
-            onClick={handlePrev}
-            disabled={isFlipping}
-            aria-label="Previous Experience"
-            className={`flex items-center gap-1 px-2.5 sm:px-5 py-1 sm:py-1.5 rounded-none
-              border border-zinc-700 bg-black hover:bg-white hover:text-black transition-all active:scale-95 disabled:opacity-30 cursor-pointer min-h-[30px] sm:min-h-[36px] ${typography.experience.navButton}`}
-          >
-            <span>← PREV</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleNext}
-            disabled={isFlipping}
-            aria-label={currentIndex >= totalExperiences - 1 ? 'Reset to first experience' : 'Next Experience'}
-            className={`flex items-center gap-1 px-2.5 sm:px-5 py-1 sm:py-1.5 rounded-none
-              border border-zinc-700 bg-black hover:bg-white hover:text-black transition-all active:scale-95 disabled:opacity-30 cursor-pointer min-h-[30px] sm:min-h-[36px] ${typography.experience.navButton}`}
-          >
-            <span>
-              {currentIndex >= totalExperiences - 1 ? 'RESET ↺' : 'NEXT →'}
-            </span>
-          </button>
-        </div>
       </div>
 
-      {/* ─── Experience Details Deep-Dive Drawer (2/3 screen width on desktop, 100% on mobile) ─── */}
+      {/* ── Experience Deep-Dive Drawer ───────────────────────────────────── */}
       {selectedExperience && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedExperience.role?.[currentLang] || 'Experience Details'}
           onClick={handleCloseDetail}
           onWheel={(e) => e.stopPropagation()}
           onTouchMove={(e) => e.stopPropagation()}
-          className={`fixed inset-0 z-[70] bg-black/92 md:bg-black/85 md:backdrop-blur-md flex justify-end ${
+          className={`fixed inset-0 flex justify-end ${
             isClosingDrawer ? 'animate-fade-out pointer-events-none' : 'animate-fade-in'
           }`}
+          style={{
+            zIndex: 'var(--z-drawer)',
+            backgroundColor: 'var(--bg-overlay)',
+            backdropFilter: 'blur(8px)',
+            WebkitBackdropFilter: 'blur(8px)',
+          }}
         >
           <div
-            ref={drawerRef}
             onClick={(e) => e.stopPropagation()}
             onWheel={(e) => e.stopPropagation()}
             onTouchMove={(e) => e.stopPropagation()}
-            className={`relative w-full md:w-2/3 lg:w-2/3 h-full bg-black border-l border-zinc-800 shadow-2xl overflow-y-auto overscroll-contain flex flex-col justify-between p-4 sm:p-8 md:p-10 pt-[max(1.25rem,env(safe-area-inset-top))] custom-scrollbar gpu-accelerated ${
+            className={`relative w-full md:w-[68%] lg:w-[58%] h-full overflow-y-auto overscroll-contain flex flex-col justify-between p-6 sm:p-10 md:p-12 custom-scrollbar gpu-accelerated ${
               isClosingDrawer ? 'animate-slide-out-right' : 'animate-slide-in-right'
             }`}
+            style={{
+              backgroundColor: 'var(--bg-canvas)',
+              borderLeft: '1px solid var(--border-hairline)',
+            }}
           >
-            {/* Drawer Header */}
-            <div className="flex items-center justify-between pb-4 sm:pb-6 border-b border-zinc-800 sticky top-0 bg-black md:bg-black/95 md:backdrop-blur-md z-30 pt-1">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-white" />
-                <span className={typography.experience.drawer.headerBadge}>
-                  Career Deep Dive
-                </span>
-              </div>
+            <div
+              className="flex items-center justify-between pb-5 hairline-bottom sticky top-0 z-20"
+              style={{ backgroundColor: 'var(--bg-canvas)' }}
+            >
+              <span className="text-sm font-sans" style={{ color: 'var(--ink-muted)' }}>
+                {currentLang === 'vi' ? 'Chi tiết kinh nghiệm' : 'Career Deep Dive'}
+              </span>
 
-              <button
-                type="button"
-                onClick={handleCloseDetail}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-none border border-zinc-700 bg-zinc-900 hover:bg-white hover:text-black hover:border-white transition-all cursor-pointer ${typography.experience.drawer.closeButton}`}
-              >
-                <span>✕</span>
-                <span>{currentLang === 'vi' ? 'ĐÓNG' : 'CLOSE'}</span>
+              <button type="button" onClick={handleCloseDetail} className="btn-hairline !py-2 !px-4">
+                {currentLang === 'vi' ? 'Đóng' : 'Close'}
               </button>
             </div>
 
-            {/* Drawer Body Content */}
-            <div className="py-4 sm:py-6 space-y-5 sm:space-y-6 flex-1 text-zinc-100">
-              {/* Type, Period & Role */}
-              <div className="space-y-2 border-b border-zinc-800 pb-4">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 rounded-none bg-white ${typography.experience.drawer.typeBadge}`}>
-                    <span className="w-1.5 h-1.5 rounded-full bg-black animate-pulse" />
-                    TYPE: {selectedExperience.type?.toUpperCase()}
-                  </span>
+            <div className="py-8 space-y-10 flex-1">
+              <div className="space-y-3 hairline-bottom pb-8">
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <span className={typography.experience.drawer.meta}>
-                    {selectedExperience.period?.[currentLang] || selectedExperience.period?.vi} | {selectedExperience.location?.[currentLang] || selectedExperience.location?.vi}
+                    {selectedExperience.period?.[currentLang] || selectedExperience.period?.vi}
+                  </span>
+                  <span className="text-sm font-sans" style={{ color: 'var(--ink-muted)' }}>
+                    {selectedExperience.location?.[currentLang] || selectedExperience.location?.vi}
                   </span>
                 </div>
 
@@ -432,25 +287,18 @@ export default function ExperienceSection() {
                 </p>
               </div>
 
-              {/* Summary Callout */}
-              <div className="p-3.5 sm:p-4 rounded-none bg-zinc-950 border border-zinc-800">
-                <p className={typography.experience.drawer.summary}>
-                  "{selectedExperience.summary?.[currentLang] || selectedExperience.summary?.vi}"
-                </p>
-              </div>
+              <p className={typography.experience.drawer.summary}>
+                {selectedExperience.summary?.[currentLang] || selectedExperience.summary?.vi}
+              </p>
 
-              {/* Technologies */}
-              {selectedExperience.technologies && (
-                <div className="space-y-2 pt-1">
+              {selectedExperience.technologies?.length > 0 && (
+                <div className="space-y-3">
                   <h3 className={typography.experience.drawer.sectionHeading}>
-                    {currentLang === 'vi' ? 'Công nghệ áp dụng' : 'Technologies Used'}
+                    {currentLang === 'vi' ? 'Công nghệ áp dụng' : 'Technologies'}
                   </h3>
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                  <div className="flex flex-wrap gap-x-5 gap-y-2">
                     {selectedExperience.technologies.map((tech) => (
-                      <span
-                        key={tech}
-                        className="text-xs font-mono px-2.5 sm:px-3 py-1 rounded-none bg-zinc-950 text-zinc-200 border border-zinc-800 hover:border-white transition-colors"
-                      >
+                      <span key={tech} className="text-sm font-mono" style={{ color: 'var(--ink-primary)' }}>
                         {tech}
                       </span>
                     ))}
@@ -458,19 +306,17 @@ export default function ExperienceSection() {
                 </div>
               )}
 
-              {/* Responsibilities */}
               {selectedResponsibilities.length > 0 && (
-                <div className="space-y-2 sm:space-y-2.5 pt-2">
-                  <h3 className={`flex items-center gap-2 ${typography.experience.drawer.sectionHeading}`}>
-                    <svg className="w-4 h-4 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span>{currentLang === 'vi' ? 'Trách nhiệm & Nhiệm vụ cốt lõi' : 'Key Responsibilities'}</span>
+                <div className="space-y-4 pt-2 hairline-top">
+                  <h3 className={`${typography.experience.drawer.sectionHeading} pt-6`}>
+                    {currentLang === 'vi' ? 'Trách nhiệm cốt lõi' : 'Key Responsibilities'}
                   </h3>
-                  <ul className="space-y-2 text-xs text-zinc-300">
+                  <ul className="space-y-3 list-none p-0 m-0">
                     {selectedResponsibilities.map((resp, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 bg-zinc-950 p-3 rounded-none border border-zinc-800">
-                        <span className="mt-1 w-1.5 h-1.5 rounded-full bg-white flex-shrink-0" />
+                      <li key={idx} className="flex items-start gap-4 pb-3 hairline-bottom">
+                        <span className="text-xs font-mono pt-1 shrink-0" style={{ color: 'var(--ink-muted)' }}>
+                          {idx + 1 < 10 ? `0${idx + 1}` : idx + 1}
+                        </span>
                         <span className={typography.experience.drawer.itemText}>{resp}</span>
                       </li>
                     ))}
@@ -478,19 +324,17 @@ export default function ExperienceSection() {
                 </div>
               )}
 
-              {/* Key Achievements */}
               {selectedAchievements.length > 0 && (
-                <div className="space-y-2 sm:space-y-2.5 pt-2">
-                  <h3 className={`flex items-center gap-2 ${typography.experience.drawer.sectionHeading}`}>
-                    <svg className="w-4 h-4 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span>{currentLang === 'vi' ? 'Thành tựu & Đóng góp nổi bật' : 'Key Achievements & Impact'}</span>
+                <div className="space-y-4 pt-2">
+                  <h3 className={typography.experience.drawer.sectionHeading}>
+                    {currentLang === 'vi' ? 'Thành tựu nổi bật' : 'Key Achievements'}
                   </h3>
-                  <ul className="space-y-2 text-xs text-zinc-300">
+                  <ul className="space-y-3 list-none p-0 m-0">
                     {selectedAchievements.map((ach, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 bg-zinc-950 p-3 rounded-none border border-zinc-800">
-                        <span className="mt-1 w-1.5 h-1.5 rounded-full bg-white flex-shrink-0" />
+                      <li key={idx} className="flex items-start gap-4 pb-3 hairline-bottom">
+                        <span className="text-xs font-mono pt-1 shrink-0" style={{ color: 'var(--ink-muted)' }}>
+                          {idx + 1 < 10 ? `0${idx + 1}` : idx + 1}
+                        </span>
                         <span className={typography.experience.drawer.itemText}>{ach}</span>
                       </li>
                     ))}
@@ -499,15 +343,12 @@ export default function ExperienceSection() {
               )}
             </div>
 
-            {/* Drawer Footer */}
-            <div className="pt-4 sm:pt-6 border-t border-zinc-800 flex items-center justify-between text-xs font-mono text-zinc-400">
-              <span className="hidden sm:inline uppercase tracking-wider">Press ESC to exit</span>
-              <button
-                type="button"
-                onClick={handleCloseDetail}
-                className="text-white hover:underline cursor-pointer font-bold tracking-wider uppercase"
-              >
-                ← Return to timeline
+            <div className="pt-5 hairline-top flex items-center justify-between text-sm">
+              <span className="hidden sm:inline font-sans" style={{ color: 'var(--ink-muted)' }}>
+                {currentLang === 'vi' ? 'Nhấn Esc để đóng' : 'Press Esc to close'}
+              </span>
+              <button type="button" onClick={handleCloseDetail} className="link-editorial">
+                {currentLang === 'vi' ? 'Quay lại' : 'Back to timeline'}
               </button>
             </div>
           </div>
