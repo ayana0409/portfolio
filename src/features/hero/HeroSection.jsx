@@ -149,8 +149,8 @@ export default function HeroSection({ onExploreClick }) {
 
   const positioningText =
     currentLang === 'vi'
-      ? 'Thiết kế hệ thống backend phân tán và giao diện web hiện đại.'
-      : 'Engineering distributed backend systems and modern web interfaces.'
+      ? 'Viết code bằng Sting dâu, đẩy lên production bằng niềm tin.'
+      : 'Powered by strawberry Sting, deployed to production on pure faith.'
 
   return (
     <section
