@@ -63,6 +63,19 @@
     }
   }
 
+  /* On touch mobile browsers, dynamic address bar resizing 100dvh causes scroll-snap jitter.
+     Use fixed 100svh and native touch inertia (scroll-behavior: auto) for clean snapping. */
+  @media (pointer: coarse) and (min-height: 540px) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    section {
+      min-height: 100svh;
+      height: 100svh;
+    }
+  }
+
   h1,
   h2,
   h3,

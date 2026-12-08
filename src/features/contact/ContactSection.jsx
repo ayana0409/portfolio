@@ -80,18 +80,24 @@ export default function ContactSection() {
             )
           }
 
-          // Use IntersectionObserver so it triggers reliably regardless of Hero's pin-spacer offset
+          // Use IntersectionObserver so it triggers reliably regardless of Hero's pin-spacer offset.
+          // Only reset when Contact scrolls completely below the viewport to avoid flickering during swipes.
+          let hasEntered = false
           observer = new IntersectionObserver(
             (entries) => {
               const entry = entries[0]
               if (!entry) return
-              if (entry.isIntersecting) {
-                autoTl.restart()
-              } else {
+              if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
+                if (!hasEntered) {
+                  hasEntered = true
+                  autoTl.restart()
+                }
+              } else if (!entry.isIntersecting && entry.boundingClientRect.top >= window.innerHeight - 10) {
+                hasEntered = false
                 autoTl.pause(0)
               }
             },
-            { threshold: 0.35 }
+            { threshold: [0, 0.15] }
           )
           observer.observe(root)
         }
