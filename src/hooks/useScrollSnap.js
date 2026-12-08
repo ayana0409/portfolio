@@ -75,6 +75,12 @@ export function useScrollSnap() {
         if (!sections.length) return
 
         const scrollY = window.scrollY || document.documentElement.scrollTop
+
+        // Do not snap while user is scrolling inside Hero's pinned descent sequence
+        if (document.documentElement.classList.contains('hero-pinning')) {
+          return
+        }
+
         let closestSection = null
         let minDiff = Infinity
 
