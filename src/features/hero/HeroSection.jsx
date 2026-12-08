@@ -70,11 +70,13 @@ export default function HeroSection({ onExploreClick }) {
           return
         }
 
-        // Scroll-driven pinned descent: pin Hero while Earth moves up & zooms deeper (+20% -> +38%)
-        // Temporarily disable CSS mandatory scroll-snap while Hero is pinned so it doesn't jump past the animation
+        // Scroll-driven pinned descent (desktop fine-pointer only; mobile touch relies on clean native snap)
         let cleanupPinClass = null
         let autoScrollTimer = null
-        if (bgZoomRef.current) {
+        if (bgZoomRef.current && !finePointer) {
+          gsap.set(bgZoomRef.current, { scale: 1.2 })
+        }
+        if (bgZoomRef.current && finePointer) {
           const htmlEl = document.documentElement
           htmlEl.classList.add('hero-pinning')
           let isAutoScrolling = false
@@ -88,9 +90,14 @@ export default function HeroSection({ onExploreClick }) {
               pinSpacing: true,
               scrub: 0.25,
               anticipatePin: 1,
-              onEnter: () => htmlEl.classList.add('hero-pinning'),
+              onEnter: () => {
+                if (!window.__headerNavigating) {
+                  htmlEl.classList.add('hero-pinning')
+                }
+              },
               onLeave: (self) => {
                 htmlEl.classList.remove('hero-pinning')
+                if (window.__headerNavigating) return
                 if (self.direction === 1 && !isAutoScrolling) {
                   isAutoScrolling = true
                   document.getElementById('about')?.scrollIntoView({
@@ -105,19 +112,21 @@ export default function HeroSection({ onExploreClick }) {
               },
               // Keep snap enabled when scrolling up from About so it glides smoothly to top (0)
               onEnterBack: () => {
-                if (!isAutoScrolling) {
+                if (!isAutoScrolling && !window.__headerNavigating) {
                   htmlEl.classList.remove('hero-pinning')
                 }
               },
               onLeaveBack: () => {
-                htmlEl.classList.add('hero-pinning')
+                if (!window.__headerNavigating) {
+                  htmlEl.classList.add('hero-pinning')
+                }
               },
             },
           })
 
           // Ensure hero-pinning is always restored once scroll settles near top (handles subpixel snap offsets)
           const syncTopPinState = () => {
-            if (window.scrollY <= 8) {
+            if (!window.__headerNavigating && window.scrollY <= 8) {
               htmlEl.classList.add('hero-pinning')
             }
           }

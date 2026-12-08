@@ -55,3 +55,20 @@ body[data-modal-open="true"] button[aria-label="Trò chuyện với AI"] {
   backface-visibility: hidden;
   will-change: transform, opacity;
 }
+
+/* Override Tailwind h-[100dvh] during Header navigation or on coarse-pointer mobile browsers (e.g. Brave)
+   where dynamic address bar resizing triggers 100dvh reflow and scroll-snap jitter. */
+html.nav-jumping {
+  scroll-snap-type: none !important;
+}
+
+@media (pointer: coarse) and (min-height: 540px) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  section {
+    min-height: 100svh !important;
+    height: 100svh !important;
+  }
+}

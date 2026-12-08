@@ -131,7 +131,20 @@ export default function Header() {
     setIsMobileMenuOpen(false)
     const targetEl = document.getElementById(targetId)
     if (targetEl) {
-      targetEl.scrollIntoView({ behavior: 'smooth' })
+      const htmlEl = document.documentElement
+      window.__headerNavigating = true
+      htmlEl.classList.add('nav-jumping')
+      htmlEl.classList.remove('hero-pinning')
+
+      window.scrollTo({
+        top: targetEl.offsetTop,
+        behavior: 'smooth',
+      })
+
+      setTimeout(() => {
+        htmlEl.classList.remove('nav-jumping')
+        window.__headerNavigating = false
+      }, 800)
     }
   }
 
