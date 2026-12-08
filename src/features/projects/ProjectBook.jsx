@@ -83,13 +83,6 @@ export default function ProjectBook() {
         <div className="absolute inset-0" style={{ background: 'var(--scrim-stage-vertical)' }} />
       </div>
 
-      {/* Subtle Orbital Dawn Glow along the bottom edge bridging smoothly into Daylight Contact */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 z-[1] pointer-events-none motion-safe:animate-horizon-breathe"
-        style={{ background: 'var(--glow-projects-dawn)' }}
-      />
-
       {/* Top Section Header */}
       <div
         className="editorial-container relative z-10 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3 shrink-0"
