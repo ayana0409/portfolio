@@ -46,6 +46,11 @@
       overflow-y: scroll;
     }
 
+    html.hero-pinning {
+      scroll-snap-type: none !important;
+      scroll-behavior: auto !important;
+    }
+
     body {
       overscroll-behavior-y: none;
     }

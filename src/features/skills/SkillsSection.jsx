@@ -14,7 +14,7 @@ import { typography } from '../../config/typography'
 export default function SkillsSection() {
   const { i18n } = useTranslation('portfolio')
   const currentLang = i18n.language === 'en' ? 'en' : 'vi'
-  const sectionRef = useGSAPFadeUp({ delay: 0.05, stagger: 0.06 })
+  const sectionRef = useGSAPFadeUp({ delay: 0, duration: 0.45, stagger: 0.04 })
   const [hoveredKey, setHoveredKey] = useState(null)
 
   const skillsData = portfolioData.about?.skills || {}
@@ -178,7 +178,8 @@ export default function SkillsSection() {
 
       {/* ── Desktop View (md+): 100% Full-Bleed Telemetry Spec Bands ─────── */}
       <div
-        className="hidden md:flex md:flex-col relative z-10 flex-1 w-full hairline-top overflow-y-auto overscroll-auto custom-scrollbar backdrop-blur-sm"
+        data-animate
+        className="hidden md:flex md:flex-col relative z-10 flex-1 w-full hairline-top overflow-y-auto overscroll-auto custom-scrollbar"
         style={{ backgroundColor: 'var(--surface-glass)' }}
         onMouseLeave={() => setHoveredKey(null)}
         onWheel={(e) => {
@@ -198,7 +199,6 @@ export default function SkillsSection() {
           return (
             <div
               key={cat.key}
-              data-animate
               onMouseEnter={() => setHoveredKey(cat.key)}
               className="w-full flex-1 grid grid-cols-12 items-center hairline-bottom transition-[opacity,background-color,border-color] duration-200"
               style={{
