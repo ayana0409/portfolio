@@ -1,19 +1,22 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useTranslation } from 'react-i18next'
 import { scrollToElement } from '../../utils/helpers'
 import DocumentsModal from '../../components/common/DocumentsModal'
-import OrbitalTrajectory from '../../components/common/OrbitalTrajectory'
+import heroBg from '../../assets/images/background/hero-bg.webp'
 import { typography } from '../../config/typography'
+
+gsap.registerPlugin(ScrollTrigger)
 
 /**
  * HeroSection Component (Master-Timeline SpaceX Earth Orbital Stage)
  *
  * Built per .skills/gsap-web, .skills/60fps-animation & .skills/accessible-animation:
  * - Single coordinated GSAP master timeline with masked line-wipe headline reveal
- * - Tiered gsap.matchMedia() gating (full 3D/parallax vs 150ms opacity fade)
+ * - Tiered gsap.matchMedia() gating (full parallax vs 150ms opacity fade)
  * - Live 60fps mouse-steered orbital horizon parallax using gsap.quickTo
- * - 3D rotating wireframe planet & satellite trajectories (OrbitalGlobe3D)
+ * - Real Earth horizon photography background
  */
 export default function HeroSection({ onExploreClick }) {
   const { i18n } = useTranslation('portfolio')
@@ -21,14 +24,16 @@ export default function HeroSection({ onExploreClick }) {
   const [isDocsModalOpen, setIsDocsModalOpen] = useState(false)
 
   const heroRef = useRef(null)
+  const contentRef = useRef(null)
   const roleRef = useRef(null)
   const titleRef = useRef(null)
   const sloganRef = useRef(null)
   const actionsRef = useRef(null)
   const horizonRef = useRef(null)
-  const atmosphereRef = useRef(null)
+  const bgZoomRef = useRef(null)
 
-  useEffect(() => {
+  // Run before first browser paint to prevent FOUC on initial load
+  useLayoutEffect(() => {
     const root = heroRef.current
     if (!root) return
 
@@ -45,56 +50,149 @@ export default function HeroSection({ onExploreClick }) {
 
         if (!motionOK) {
           // Tier 2 reduced-motion: soft 160ms opacity reveal, zero spatial travel
+          if (bgZoomRef.current) {
+            gsap.set(bgZoomRef.current, { scale: 1.2 })
+          }
+
+          const targets = [
+            horizonRef.current,
+            roleRef.current,
+            titleRef.current,
+            sloganRef.current,
+            ...(actionsRef.current?.children ? Array.from(actionsRef.current.children) : []),
+          ].filter(Boolean)
+
           gsap.fromTo(
-            [roleRef.current, titleRef.current, sloganRef.current, actionsRef.current],
+            targets,
             { opacity: 0 },
             { opacity: 1, duration: 0.16, stagger: 0.04, ease: 'power1.out' }
           )
           return
         }
 
+        // Scroll-driven pinned descent: pin Hero while Earth moves up & zooms deeper (+20% -> +38%)
+        // Temporarily disable CSS mandatory scroll-snap while Hero is pinned so it doesn't jump past the animation
+        let cleanupPinClass = null
+        let autoScrollTimer = null
+        if (bgZoomRef.current) {
+          const htmlEl = document.documentElement
+          htmlEl.classList.add('hero-pinning')
+          let isAutoScrolling = false
+
+          const scrollTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: root,
+              start: 'top top',
+              end: '+=32%',
+              pin: true,
+              pinSpacing: true,
+              scrub: 0.25,
+              anticipatePin: 1,
+              onEnter: () => htmlEl.classList.add('hero-pinning'),
+              onLeave: (self) => {
+                htmlEl.classList.remove('hero-pinning')
+                if (self.direction === 1 && !isAutoScrolling) {
+                  isAutoScrolling = true
+                  document.getElementById('about')?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start',
+                  })
+                  clearTimeout(autoScrollTimer)
+                  autoScrollTimer = setTimeout(() => {
+                    isAutoScrolling = false
+                  }, 700)
+                }
+              },
+              // Keep snap enabled when scrolling up from About so it glides smoothly to top (0)
+              onEnterBack: () => {
+                if (!isAutoScrolling) {
+                  htmlEl.classList.remove('hero-pinning')
+                }
+              },
+              onLeaveBack: () => {
+                htmlEl.classList.add('hero-pinning')
+              },
+            },
+          })
+
+          // Ensure hero-pinning is always restored once scroll settles near top (handles subpixel snap offsets)
+          const syncTopPinState = () => {
+            if (window.scrollY <= 8) {
+              htmlEl.classList.add('hero-pinning')
+            }
+          }
+          window.addEventListener('scroll', syncTopPinState, { passive: true })
+
+          scrollTl.fromTo(
+            bgZoomRef.current,
+            { scale: 1.2, yPercent: 0, force3D: true },
+            { scale: 1.38, yPercent: -10, ease: 'none', force3D: true },
+            0
+          )
+
+          if (contentRef.current) {
+            scrollTl.fromTo(
+              contentRef.current,
+              { opacity: 1, y: 0 },
+              { opacity: 0, y: -36, ease: 'power1.in' },
+              0.15
+            )
+          }
+
+          cleanupPinClass = () => {
+            window.removeEventListener('scroll', syncTopPinState)
+            clearTimeout(autoScrollTimer)
+            htmlEl.classList.remove('hero-pinning')
+          }
+        }
+
         // Single orchestrated GSAP master timeline (per .skills/gsap-web)
+        // Elements start with CSS opacity-0 to guarantee zero FOUC before timeline runs
         const tl = gsap.timeline({
           defaults: { ease: 'power3.out', duration: 0.75 },
         })
 
-        tl.from(horizonRef.current, {
-          y: 68,
-          opacity: 0,
-          duration: 1.25,
-          clearProps: 'opacity',
-        })
-          .from(
-            atmosphereRef.current,
-            { opacity: 0, duration: 1.35, ease: 'power2.out' },
-            '<'
-          )
-          .from(
+        tl.fromTo(
+          horizonRef.current,
+          { y: 36, scale: 1.06, opacity: 0 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 1.25,
+            clearProps: 'scale',
+          }
+        )
+          .fromTo(
             roleRef.current,
-            { y: 16, opacity: 0, duration: 0.55, clearProps: 'transform' },
+            { y: 16, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.55, clearProps: 'transform' },
             '-=0.9'
           )
-          .from(
+          .fromTo(
             titleRef.current,
+            { yPercent: 130, opacity: 0 },
             {
-              yPercent: 130,
-              opacity: 0,
+              yPercent: 0,
+              opacity: 1,
               duration: 0.9,
               ease: 'power4.out',
-              clearProps: 'transform,opacity',
+              clearProps: 'transform',
             },
             '-=0.35'
           )
-          .from(
+          .fromTo(
             sloganRef.current,
-            { y: 18, opacity: 0, duration: 0.65, clearProps: 'transform' },
+            { y: 18, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.65, clearProps: 'transform' },
             '-=0.55'
           )
-          .from(
+          .fromTo(
             actionsRef.current?.children ? Array.from(actionsRef.current.children) : [],
+            { y: 14, opacity: 0 },
             {
-              y: 14,
-              opacity: 0,
+              y: 0,
+              opacity: 1,
               stagger: 0.1,
               duration: 0.5,
               clearProps: 'transform',
@@ -123,7 +221,12 @@ export default function HeroSection({ onExploreClick }) {
           window.addEventListener('pointermove', handlePointerMove, { passive: true })
           return () => {
             window.removeEventListener('pointermove', handlePointerMove)
+            cleanupPinClass?.()
           }
+        }
+
+        return () => {
+          cleanupPinClass?.()
         }
       }
     )
@@ -149,8 +252,8 @@ export default function HeroSection({ onExploreClick }) {
 
   const positioningText =
     currentLang === 'vi'
-      ? 'Viết code bằng Sting dâu, đẩy lên production bằng niềm tin.'
-      : 'Powered by strawberry Sting, deployed to production on pure faith.'
+      ? 'Làm phần mềm gọn gàng, chạy ổn định và dễ dùng.'
+      : 'Building clean, reliable software that is easy to use.'
 
   return (
     <section
@@ -162,39 +265,45 @@ export default function HeroSection({ onExploreClick }) {
         paddingBottom: '10dvh',
       }}
     >
-      {/* Breathing Earth Orbital Atmosphere Layers */}
-      <div ref={atmosphereRef} aria-hidden="true" className="absolute inset-0 pointer-events-none">
-        <div
-          className="absolute inset-0 motion-safe:animate-horizon-breathe"
-          style={{ background: 'var(--earth-atmosphere-outer)' }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{ background: 'var(--earth-atmosphere-core)' }}
-        />
-      </div>
-
-      {/* Interactive Parallax Planetary Curvature Silhouette */}
+      {/* Real Earth Horizon Background with subtle parallax overscan */}
       <div
         ref={horizonRef}
         aria-hidden="true"
-        className="absolute left-[-42%] right-[-42%] sm:left-[-26%] sm:right-[-26%] lg:left-[-18%] lg:right-[-18%] bottom-[-55dvh] sm:bottom-[-58dvh] h-[66dvh] sm:h-[70dvh] rounded-[50%] pointer-events-none"
+        className="absolute -inset-6 pointer-events-none select-none opacity-0"
+      >
+        <div
+          ref={bgZoomRef}
+          className="w-full h-full origin-center will-change-transform transform-gpu"
+          style={{ backfaceVisibility: 'hidden' }}
+        >
+          <img
+            src={heroBg}
+            alt=""
+            draggable={false}
+            decoding="async"
+            className="w-full h-full object-cover object-bottom transform-gpu"
+            style={{ backfaceVisibility: 'hidden' }}
+          />
+        </div>
+      </div>
+
+      {/* Subtle bottom fade into canvas & contrast scrim behind hero typography */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
         style={{
-          background: 'var(--earth-planet-body)',
-          boxShadow: 'var(--earth-rim-shadow)',
+          background:
+            'radial-gradient(ellipse 70% 50% at 50% 45%, rgba(0,0,0,0.45) 0%, transparent 100%), linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, transparent 35%, transparent 78%, var(--bg-canvas) 100%)',
         }}
       />
 
-      {/* SpaceX Orbital Telemetry Trajectory Arc & MotionPath Beacon */}
-      <OrbitalTrajectory />
-
       {/* Centered Monumental SpaceX Content */}
-      <div className="editorial-container relative z-10">
+      <div ref={contentRef} className="editorial-container relative z-10">
         <div
           className="w-full flex flex-col items-center text-center min-w-0"
           style={{ gap: 'var(--space-5)' }}
         >
-          <p ref={roleRef} className={typography.hero.role}>
+          <p ref={roleRef} className={`${typography.hero.role} opacity-0`}>
             {roleText}
           </p>
 
@@ -202,7 +311,7 @@ export default function HeroSection({ onExploreClick }) {
           <div className="overflow-hidden w-full py-3 sm:py-4">
             <h1
               ref={titleRef}
-              className="font-display font-extrabold uppercase tracking-[-0.025em] leading-[1.12] w-full"
+              className="font-display font-extrabold uppercase tracking-[-0.025em] leading-[1.12] w-full opacity-0"
               style={{
                 fontSize: 'var(--text-hero)',
                 color: 'var(--ink-primary)',
@@ -214,7 +323,7 @@ export default function HeroSection({ onExploreClick }) {
 
           <p
             ref={sloganRef}
-            className={`${typography.hero.slogan} mx-auto`}
+            className={`${typography.hero.slogan} mx-auto opacity-0`}
             style={{ maxWidth: '46ch' }}
           >
             {positioningText}
@@ -225,14 +334,14 @@ export default function HeroSection({ onExploreClick }) {
             className="flex flex-wrap items-center justify-center gap-3 sm:gap-4"
             style={{ paddingTop: 'var(--space-4)' }}
           >
-            <button type="button" onClick={handleExplore} className="btn-solid">
+            <button type="button" onClick={handleExplore} className="btn-solid opacity-0">
               {currentLang === 'vi' ? 'Khám phá dự án' : 'Explore projects'}
             </button>
 
             <button
               type="button"
               onClick={() => setIsDocsModalOpen(true)}
-              className="btn-hairline"
+              className="btn-hairline opacity-0"
             >
               {currentLang === 'vi' ? 'Hồ sơ & Bảng điểm' : 'Resume & Transcript'}
             </button>
