@@ -187,5 +187,7 @@
   --z-nav: 40;
   --z-fab: 50;
   --z-drawer: 70;
+  --z-fab-docked: 75;
   --z-modal: 90;
+  --z-modal-chat: 95;
 }

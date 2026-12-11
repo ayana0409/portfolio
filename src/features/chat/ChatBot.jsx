@@ -1,5 +1,59 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import { usePortfolioUI } from '../../context/PortfolioUIContext'
+
+const AUTO_NAV_STORAGE_KEY = 'portfolio_ai_auto_nav'
+
+/**
+ * Resolves a concise, localized label for a UI navigation Action Chip.
+ */
+function getActionChipLabel(action, isEn) {
+  if (!action) return ''
+  if (action.label && typeof action.label === 'string') {
+    return action.label
+  }
+
+  const projectNames = {
+    quicktest: 'QuickTest',
+    quickbite: 'QuickBite',
+    'shorter-link': 'Shorter Link',
+  }
+  const experienceNames = {
+    'exp-backend-developer': 'FPT Software',
+    'exp-365-ejsc-intern': '365 EJSC',
+  }
+  const skillNames = {
+    'programming-language': isEn ? 'Languages' : 'Ngôn ngữ',
+    'framework-and-libraries': isEn ? 'Frameworks' : 'Frameworks',
+    databases: isEn ? 'Databases' : 'Cơ sở dữ liệu',
+    'architecture-methodologies': isEn ? 'Architecture' : 'Kiến trúc',
+    tools: isEn ? 'Tools' : 'Công cụ',
+    Others: isEn ? 'Other Skills' : 'Kỹ năng khác',
+  }
+  const sectionNames = {
+    hero: isEn ? 'Top' : 'Đầu trang',
+    about: isEn ? 'About' : 'Giới thiệu',
+    skills: isEn ? 'Skills' : 'Kỹ năng',
+    experience: isEn ? 'Experience' : 'Kinh nghiệm',
+    projects: isEn ? 'Projects' : 'Dự án',
+    contact: isEn ? 'Contact' : 'Liên hệ',
+  }
+
+  switch (action.type) {
+    case 'open_project':
+      return projectNames[action.targetId] || (isEn ? 'Open Project' : 'Mở dự án')
+    case 'open_experience':
+      return experienceNames[action.targetId] || (isEn ? 'Open Experience' : 'Mở kinh nghiệm')
+    case 'highlight_skill':
+      return skillNames[action.targetId] || (isEn ? 'View Skills' : 'Xem kỹ năng')
+    case 'open_documents':
+      return isEn ? 'CV & Transcript' : 'CV & Bảng điểm'
+    case 'scroll_section':
+    default:
+      return sectionNames[action.sectionId] || (isEn ? 'Go to section' : 'Đi tới mục')
+  }
+}
 
 /**
  * Normalizes Markdown text from AI responses before rendering.
@@ -95,10 +149,27 @@ function TypewriterMessage({ text, onFinish, onTick, renderFormattedText }) {
 export default function ChatBot() {
   const { i18n } = useTranslation()
   const isEn = i18n.language === 'en'
+  const {
+    activeDrawer,
+    isDesktop,
+    isDocumentsOpen,
+    isLightboxOpen,
+    isChatOpen: isOpen,
+    setIsChatOpen: setIsOpen,
+    dispatchAIAction,
+  } = usePortfolioUI()
 
-  const [isOpen, setIsOpen] = useState(false)
   const [inputMessage, setInputMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [autoNavigate, setAutoNavigate] = useState(() => {
+    if (typeof window === 'undefined') return true
+    try {
+      const saved = window.localStorage.getItem(AUTO_NAV_STORAGE_KEY)
+      return saved === null ? true : saved === 'true'
+    } catch {
+      return true
+    }
+  })
   const [messages, setMessages] = useState([
     {
       id: 'welcome',
@@ -198,6 +269,7 @@ export default function ChatBot() {
       const rawReply =
         data.reply || (isEn ? 'No response received.' : 'Không nhận được phản hồi.')
       const aiReply = normalizeMarkdownText(rawReply)
+      const actions = Array.isArray(data.actions) ? data.actions : []
 
       setMessages((prev) => [
         ...prev,
@@ -205,9 +277,14 @@ export default function ChatBot() {
           id: `ai-${Date.now()}`,
           sender: 'ai',
           text: aiReply,
+          actions,
           isTyping: true,
         },
       ])
+
+      if (autoNavigate && actions.length > 0) {
+        dispatchAIAction(actions[0], { forceOpen: false })
+      }
     } catch (error) {
       console.error('Chat error:', error)
       setMessages((prev) => [
@@ -385,35 +462,115 @@ export default function ChatBot() {
     })
   }
 
-  return (
+  const handleToggleAutoNavigate = () => {
+    setAutoNavigate((prev) => {
+      const next = !prev
+      try {
+        window.localStorage.setItem(AUTO_NAV_STORAGE_KEY, String(next))
+      } catch {
+        // Ignore storage errors in restricted browsing modes
+      }
+      return next
+    })
+  }
+
+  const isDockedRightForDocs = isDesktop && isDocumentsOpen && isOpen && !isLightboxOpen
+  const isDockedLeftForDrawer =
+    isDesktop && Boolean(activeDrawer) && !isDocumentsOpen && !isLightboxOpen
+  const isDocked = isDockedLeftForDrawer || isDockedRightForDocs
+
+  const containerPositionClass = isDockedLeftForDrawer
+    ? 'items-start'
+    : 'right-5 sm:right-6 items-end'
+
+  const containerStyle = isDockedLeftForDrawer
+    ? {
+        zIndex: 'var(--z-fab-docked)',
+        left: '1.5rem',
+        right: 'auto',
+      }
+    : isDockedRightForDocs
+      ? {
+          zIndex: 'var(--z-modal-chat)',
+          right: '1.5rem',
+          left: 'auto',
+        }
+      : {
+          zIndex: 'var(--z-fab)',
+          left: 'auto',
+        }
+
+  const chatWindowSizeClass = isDocked
+    ? 'flex flex-col overflow-hidden mb-3 transition-[width,height] duration-300'
+    : 'w-[calc(100vw_-_2.5rem)] sm:w-[400px] h-[520px] max-h-[76vh] flex flex-col overflow-hidden mb-3 transition-[width,height] duration-300'
+
+  const chatWindowSizeStyle = isDockedRightForDocs
+    ? {
+        width: 'min(calc(36vw - 2rem), 420px)',
+        height: 'min(calc(100dvh - 7.5rem), 700px)',
+      }
+    : isDockedLeftForDrawer
+      ? {
+          width:
+            activeDrawer?.type === 'experience'
+              ? 'min(calc(42vw - 3rem), 500px)'
+              : 'min(calc(36vw - 3rem), 460px)',
+          height: 'min(calc(100dvh - 7.5rem), 740px)',
+        }
+      : {}
+
+  const chatNode = (
     <div
-      className="fixed bottom-6 right-5 sm:right-6 flex flex-col items-end"
-      style={{ zIndex: 'var(--z-fab)' }}
+      onClick={(e) => e.stopPropagation()}
+      onWheel={(e) => e.stopPropagation()}
+      className={`fixed bottom-6 flex flex-col transition-all duration-300 ${containerPositionClass}`}
+      style={containerStyle}
     >
       {/* Chat Window */}
       {isOpen && (
         <div
-          className="w-[calc(100vw-2.5rem)] sm:w-[400px] h-[520px] max-h-[76vh] flex flex-col overflow-hidden mb-3"
+          className={chatWindowSizeClass}
           style={{
+            ...chatWindowSizeStyle,
             backgroundColor: 'var(--bg-canvas)',
             border: '1px solid var(--border-strong)',
           }}
         >
           {/* Header */}
           <div
-            className="px-4 py-3.5 hairline-bottom flex items-center justify-between"
+            className="px-4 py-3.5 hairline-bottom flex items-center justify-between gap-2"
             style={{ backgroundColor: 'var(--bg-surface)' }}
           >
-            <div>
-              <h3 className="text-sm font-sans font-medium" style={{ color: 'var(--ink-primary)' }}>
+            <div className="min-w-0">
+              <h3 className="text-sm font-sans font-medium truncate" style={{ color: 'var(--ink-primary)' }}>
                 {isEn ? 'Portfolio Assistant' : 'Trợ lý Portfolio'}
               </h3>
-              <p className="text-xs font-sans" style={{ color: 'var(--ink-muted)' }}>
+              <p className="text-xs font-sans truncate" style={{ color: 'var(--ink-muted)' }}>
                 {isEn ? 'Ask about skills, experience, or projects' : 'Hỏi đáp về kỹ năng, kinh nghiệm và dự án'}
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleToggleAutoNavigate}
+                aria-pressed={autoNavigate}
+                title={
+                  isEn
+                    ? 'Toggle automatic page navigation and drawer opening'
+                    : 'Bật/tắt tự động cuộn trang và mở chi tiết'
+                }
+                className="text-xs font-mono px-2 py-1 cursor-pointer transition-colors duration-150"
+                style={{
+                  color: autoNavigate ? 'var(--accent-limb)' : 'var(--ink-muted)',
+                  border: autoNavigate
+                    ? '1px solid var(--accent-limb-soft)'
+                    : '1px solid var(--border-hairline)',
+                  backgroundColor: autoNavigate ? 'rgba(56, 189, 248, 0.08)' : 'transparent',
+                }}
+              >
+                Auto
+              </button>
               <button
                 type="button"
                 onClick={handleClearChat}
@@ -443,10 +600,11 @@ export default function ChatBot() {
           <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
             {messages.map((msg) => {
               const isUser = msg.sender === 'user'
+              const hasActions = !isUser && Array.isArray(msg.actions) && msg.actions.length > 0
               return (
                 <div
                   key={msg.id}
-                  className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
+                  className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
                 >
                   <div
                     className="max-w-[86%] px-3.5 py-2.5 text-sm leading-relaxed font-sans"
@@ -480,6 +638,29 @@ export default function ChatBot() {
                       renderFormattedText(msg.text, false)
                     )}
                   </div>
+
+                  {hasActions && (
+                    <div className="mt-1.5 flex flex-wrap gap-1.5 max-w-[86%]">
+                      {msg.actions.map((action, actionIdx) => (
+                        <button
+                          key={`${msg.id}-action-${actionIdx}`}
+                          type="button"
+                          onClick={() => dispatchAIAction(action, { forceOpen: true })}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono cursor-pointer transition-colors duration-150 hover:border-[var(--border-strong)]"
+                          style={{
+                            backgroundColor: 'var(--bg-surface)',
+                            color: 'var(--ink-primary)',
+                            border: '1px solid var(--border-subtle)',
+                          }}
+                        >
+                          <span aria-hidden="true" style={{ color: 'var(--accent-limb)' }}>
+                            ↗
+                          </span>
+                          <span>{getActionChipLabel(action, isEn)}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )
             })}
@@ -574,7 +755,9 @@ export default function ChatBot() {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="chatbot-fab btn-hairline !py-2.5 !px-4"
+        className={`chatbot-fab btn-hairline !py-2.5 !px-4 ${
+          isDocked ? 'chatbot-fab-docked' : ''
+        }`}
         style={{ backgroundColor: 'var(--bg-canvas)' }}
         aria-label={isEn ? 'Chat with AI' : 'Trò chuyện với AI'}
       >
@@ -588,4 +771,6 @@ export default function ChatBot() {
       </button>
     </div>
   )
+
+  return typeof document !== 'undefined' ? createPortal(chatNode, document.body) : null
 }

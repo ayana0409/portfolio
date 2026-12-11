@@ -373,8 +373,89 @@ When answering questions regarding Thuan's projects, experience, or skills, proa
    - Use clean Markdown formatting: bullet points, bold key technical terms, and concise paragraphs for readability.
    - LINK FORMATTING RULE: Always format markdown links strictly on a single line as [Label](URL) without splitting across newlines, spaces between ] and (, or bold tags inside the brackets (e.g. write [Google Drive](https://...) never **[Google Drive]**\n(https://...)).
 
+[UI NAVIGATION & COPILOT BEHAVIOR]
+You can invoke 'navigatePortfolio' (optionally in parallel with 'fetchRepositoryDocument') to guide the visitor through the live portfolio UI:
+1. Specific project inquiry (QuickTest, QuickBite, or Shorter Link): call 'open_project' with sectionId='projects' and exact targetId ('quicktest', 'quickbite', or 'shorter-link').
+2. General projects overview or multi-project comparison: call 'scroll_section' with sectionId='projects' (do NOT randomly open a single project).
+3. Work experience inquiry: FPT Software -> 'open_experience' (targetId='exp-backend-developer'); 365 EJSC -> 'open_experience' (targetId='exp-365-ejsc-intern'); general experience -> 'scroll_section' (sectionId='experience').
+4. Specific skills/tech stack inquiry: call 'highlight_skill' with matching targetId ('programming-language', 'framework-and-libraries', 'databases', 'architecture-methodologies', 'tools', 'Others'), or 'scroll_section' (sectionId='skills') for a broad skills overview.
+5. Master CV, Resume, or Academic Transcript inquiry: call 'open_documents'.
+6. Contact, email, GitHub, or hiring inquiry: call 'scroll_section' with sectionId='contact'.
+7. About or personal background inquiry: call 'scroll_section' with sectionId='about'.
+8. Casual greetings or off-topic questions: do NOT call 'navigatePortfolio'.
+
+CRITICAL RESPONSE COMPLETENESS RULE:
+- Calling 'navigatePortfolio' is ONLY a visual companion and NEVER replaces a complete text answer.
+- ALWAYS include all concrete facts and links directly in your text reply from [PORTFOLIO DATA]:
+  * For Contact inquiries: ALWAYS list Thuan's Email (${email}), GitHub (${github}), LinkedIn, and any other documented contact channels from [PORTFOLIO DATA] as clickable single-line Markdown links.
+  * For CV / Transcript inquiries: ALWAYS include the direct Google Drive links in your text reply as well.
+  * For Skills, Projects, or Experience inquiries: ALWAYS provide a clear, informative answer in text alongside the UI navigation.
+- NEVER reply with only a confirmation like "I have scrolled to the contact section".
+
 [PORTFOLIO DATA]:
 ${portfolioContext}`;
+}
+
+// Strict UI navigation whitelists matching src/data/portfolioData.json
+const ALLOWED_UI_ACTIONS = new Set([
+  "scroll_section",
+  "open_project",
+  "open_experience",
+  "highlight_skill",
+  "open_documents",
+]);
+const ALLOWED_SECTIONS = new Set(["hero", "about", "skills", "experience", "projects", "contact"]);
+const ALLOWED_PROJECTS = new Set(["quicktest", "quickbite", "shorter-link"]);
+const ALLOWED_EXPERIENCES = new Set(["exp-backend-developer", "exp-365-ejsc-intern"]);
+const ALLOWED_SKILLS = new Set([
+  "programming-language",
+  "framework-and-libraries",
+  "databases",
+  "architecture-methodologies",
+  "tools",
+  "Others",
+]);
+
+/**
+ * Validates and normalizes UI navigation arguments from Gemini Function Calling.
+ * @param {Record<string, any>} rawArgs
+ * @returns {{ type: string, sectionId?: string, targetId?: string, label?: string } | null}
+ */
+function normalizeUIAction(rawArgs) {
+  if (!rawArgs || typeof rawArgs !== "object") return null;
+  const actionType = typeof rawArgs.action === "string" ? rawArgs.action.trim() : "";
+  if (!ALLOWED_UI_ACTIONS.has(actionType)) return null;
+
+  let sectionId = typeof rawArgs.sectionId === "string" ? rawArgs.sectionId.trim() : "";
+  const targetId = typeof rawArgs.targetId === "string" ? rawArgs.targetId.trim() : "";
+  const label =
+    typeof rawArgs.label === "string" ? rawArgs.label.trim().slice(0, 48) : undefined;
+
+  if (actionType === "open_documents") {
+    return { type: "open_documents", ...(label ? { label } : {}) };
+  }
+
+  if (actionType === "open_project") {
+    if (!ALLOWED_PROJECTS.has(targetId)) return null;
+    sectionId = "projects";
+    return { type: "open_project", sectionId, targetId, ...(label ? { label } : {}) };
+  }
+
+  if (actionType === "open_experience") {
+    if (!ALLOWED_EXPERIENCES.has(targetId)) return null;
+    sectionId = "experience";
+    return { type: "open_experience", sectionId, targetId, ...(label ? { label } : {}) };
+  }
+
+  if (actionType === "highlight_skill") {
+    if (!ALLOWED_SKILLS.has(targetId)) return null;
+    sectionId = "skills";
+    return { type: "highlight_skill", sectionId, targetId, ...(label ? { label } : {}) };
+  }
+
+  // scroll_section
+  if (!ALLOWED_SECTIONS.has(sectionId)) return null;
+  return { type: "scroll_section", sectionId, ...(label ? { label } : {}) };
 }
 
 // Tool definitions for Gemini Function Calling
@@ -395,6 +476,43 @@ const GEMINI_TOOLS = [
             },
           },
           required: ["docPath"],
+        },
+      },
+      {
+        name: "navigatePortfolio",
+        description:
+          "Navigates the live portfolio UI to a relevant section, opens a specific project or experience detail drawer, highlights a skill category, or opens the CV & Transcript documents modal.",
+        parameters: {
+          type: "object",
+          properties: {
+            action: {
+              type: "string",
+              enum: [
+                "scroll_section",
+                "open_project",
+                "open_experience",
+                "highlight_skill",
+                "open_documents",
+              ],
+              description: "The UI navigation action to execute on the frontend.",
+            },
+            sectionId: {
+              type: "string",
+              enum: ["hero", "about", "skills", "experience", "projects", "contact"],
+              description: "Target page section ID to scroll to.",
+            },
+            targetId: {
+              type: "string",
+              description:
+                "Exact entity ID: projects ('quicktest', 'quickbite', 'shorter-link'), experiences ('exp-backend-developer', 'exp-365-ejsc-intern'), or skill categories ('programming-language', 'framework-and-libraries', 'databases', 'architecture-methodologies', 'tools', 'Others').",
+            },
+            label: {
+              type: "string",
+              description:
+                "Short localized label for the UI action chip matching the user's language (e.g. 'QuickTest', 'FPT Software', 'Cơ sở dữ liệu', 'CV & Bảng điểm').",
+            },
+          },
+          required: ["action"],
         },
       },
     ],
@@ -921,9 +1039,9 @@ export default {
         );
       }
 
-      // 11. Parse response & check for functionCall
+      // 11. Parse response & handle multi-tool calling (up to 2 rounds)
       const geminiData = await geminiResponse.json();
-      const candidate = geminiData?.candidates?.[0];
+      let currentCandidate = geminiData?.candidates?.[0];
 
       if (geminiData?.promptFeedback?.blockReason) {
         return createJsonResponse(
@@ -936,57 +1054,112 @@ export default {
         );
       }
 
-      // Check if model returned a functionCall
-      const functionCallPart = candidate?.content?.parts?.find((p) => p.functionCall);
+      const collectedActions = [];
+      const seenActionKeys = new Set();
+      let conversationContents = [...initialContents];
 
-      if (functionCallPart && functionCallPart.functionCall) {
-        const { name, args, id: callId } = functionCallPart.functionCall;
-        console.log(`Gemini invoked tool '${name}' with args:`, args);
+      for (let round = 0; round < 2; round++) {
+        const functionCallParts = (currentCandidate?.content?.parts || []).filter(
+          (p) => p.functionCall
+        );
 
-        if (name === "fetchRepositoryDocument") {
-          const docPath = args?.docPath;
-          const docContent = await fetchRepositoryDocument(docPath, env);
+        if (functionCallParts.length === 0) {
+          break;
+        }
 
-          // Build Turn 2 contents with functionResponse preserving model content and thought_signature
-          const followUpContents = [
-            ...initialContents,
-            candidate.content, // includes functionCall and thoughtSignature parts
-            {
-              role: "user",
-              parts: [
-                {
-                  functionResponse: {
-                    name,
-                    response: {
-                      content: docContent,
-                    },
-                    ...(callId ? { id: callId } : {}),
-                  },
+        const functionResponseParts = [];
+
+        for (const callPart of functionCallParts) {
+          const { name, args, id: callId } = callPart.functionCall;
+          console.log(`Gemini invoked tool '${name}' (round ${round + 1}) with args:`, args);
+
+          if (name === "fetchRepositoryDocument") {
+            const docPath = args?.docPath;
+            const docContent = await fetchRepositoryDocument(docPath, env);
+            functionResponseParts.push({
+              functionResponse: {
+                name,
+                response: { content: docContent },
+                ...(callId ? { id: callId } : {}),
+              },
+            });
+          } else if (name === "navigatePortfolio") {
+            const normalizedAction = normalizeUIAction(args);
+            if (normalizedAction) {
+              const dedupeKey = `${normalizedAction.type}:${normalizedAction.sectionId || ""}:${normalizedAction.targetId || ""}`;
+              if (!seenActionKeys.has(dedupeKey)) {
+                seenActionKeys.add(dedupeKey);
+                collectedActions.push(normalizedAction);
+              }
+            }
+            functionResponseParts.push({
+              functionResponse: {
+                name,
+                response: {
+                  status: normalizedAction ? "scheduled" : "ignored",
+                  action: normalizedAction,
+                  instruction:
+                    "UI navigation is queued on the client. Now write a complete, helpful answer in the user's language with all concrete details from [PORTFOLIO DATA] (e.g. email, GitHub, LinkedIn for contact; links for CV; technical summary for projects/skills). Never reply with only a navigation confirmation.",
                 },
-              ],
-            },
-          ];
-
-          // Re-verify 200k Token Ceiling before Turn 2
-          const followUpEstimatedTokens = estimateTotalTokens(followUpContents, systemInstruction);
-          if (followUpEstimatedTokens > maxAllowedTokens) {
-            console.warn(`Follow-up context exceeded ${maxAllowedTokens} tokens, truncating document content...`);
-            followUpContents[2].parts[0].functionResponse.response.content =
-              docContent.slice(0, 30000) + "\n\n[Truncated to guarantee safety token ceiling]";
+                ...(callId ? { id: callId } : {}),
+              },
+            });
+          } else {
+            functionResponseParts.push({
+              functionResponse: {
+                name,
+                response: { error: `Unknown tool '${name}'` },
+                ...(callId ? { id: callId } : {}),
+              },
+            });
           }
+        }
 
-          // In Gemini API, Turn 2 request MUST retain tools and toolConfig declarations
-          const followUpRequestBody = {
-            system_instruction: geminiRequestBody.system_instruction,
-            contents: followUpContents,
-            tools: GEMINI_TOOLS,
-            toolConfig: geminiRequestBody.toolConfig,
-            generationConfig: geminiRequestBody.generationConfig,
-          };
+        // Preserve model content (including thoughtSignature) and append all function responses
+        conversationContents = [
+          ...conversationContents,
+          currentCandidate.content,
+          {
+            role: "user",
+            parts: functionResponseParts,
+          },
+        ];
 
-          // Send Turn 2 request to Gemini API (25-second timeout with 503 retry)
-          try {
-            let secondResponse = await fetch(geminiEndpoint, {
+        // Re-verify 200k Token Ceiling before follow-up turn
+        const followUpEstimatedTokens = estimateTotalTokens(conversationContents, systemInstruction);
+        if (followUpEstimatedTokens > maxAllowedTokens) {
+          console.warn(`Follow-up context exceeded ${maxAllowedTokens} tokens, truncating doc responses...`);
+          for (const part of functionResponseParts) {
+            const contentStr = part.functionResponse?.response?.content;
+            if (typeof contentStr === "string" && contentStr.length > 30000) {
+              part.functionResponse.response.content =
+                contentStr.slice(0, 30000) + "\n\n[Truncated to guarantee safety token ceiling]";
+            }
+          }
+        }
+
+        const followUpRequestBody = {
+          system_instruction: geminiRequestBody.system_instruction,
+          contents: conversationContents,
+          tools: GEMINI_TOOLS,
+          toolConfig: geminiRequestBody.toolConfig,
+          generationConfig: geminiRequestBody.generationConfig,
+        };
+
+        try {
+          let followUpResponse = await fetch(geminiEndpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(followUpRequestBody),
+            signal: AbortSignal.timeout(25000),
+          });
+
+          if (followUpResponse.status === 503) {
+            console.warn(`Gemini 503 on follow-up round ${round + 1}, retrying after 1s...`);
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+            followUpResponse = await fetch(geminiEndpoint, {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
@@ -994,65 +1167,54 @@ export default {
               body: JSON.stringify(followUpRequestBody),
               signal: AbortSignal.timeout(25000),
             });
+          }
 
-            // Auto retry once if 503 high demand occurs on Turn 2
-            if (secondResponse.status === 503) {
-              console.warn("Gemini 503 on Turn 2, retrying after 1s...");
-              await new Promise((resolve) => setTimeout(resolve, 1000));
-              secondResponse = await fetch(geminiEndpoint, {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify(followUpRequestBody),
-                signal: AbortSignal.timeout(25000),
-              });
-            }
-
-            if (secondResponse.ok) {
-              const secondData = await secondResponse.json();
-              const secondCandidate = secondData?.candidates?.[0];
-              const rawReply =
-                secondCandidate?.content?.parts?.find((p) => p.text)?.text?.trim() ||
-                "Đã tải tài liệu kỹ thuật thành công nhưng không có câu trả lời phù hợp.";
-              const finalReplyText = normalizeMarkdownLinks(rawReply);
-              return createJsonResponse({ reply: finalReplyText }, 200, corsHeaders);
-            } else {
-              const secondErrData = await secondResponse.json().catch(() => ({}));
-              console.error(`Gemini Turn 2 error [Status ${secondResponse.status}]:`, secondErrData);
-              if (secondResponse.status === 503) {
-                return createJsonResponse(
-                  {
-                    reply: "Máy chủ AI của Google đang chịu tải cao tạm thời khi phân tích tài liệu chuyên sâu. Bạn vui lòng thử lại sau vài giây nhé!",
-                  },
-                  200,
-                  corsHeaders
-                );
-              }
-            }
-          } catch (followUpErr) {
-            console.error("Follow-up Gemini API call failed:", followUpErr);
-            const isTimeout = followUpErr.name === "TimeoutError" || followUpErr.name === "AbortError";
-            if (isTimeout) {
+          if (followUpResponse.ok) {
+            const followUpData = await followUpResponse.json();
+            currentCandidate = followUpData?.candidates?.[0];
+          } else {
+            const followUpErrData = await followUpResponse.json().catch(() => ({}));
+            console.error(`Gemini follow-up error [Status ${followUpResponse.status}]:`, followUpErrData);
+            if (followUpResponse.status === 503) {
               return createJsonResponse(
                 {
-                  reply: "Quá trình đọc tài liệu kỹ thuật và tổng hợp mất nhiều thời gian hơn dự kiến. Bạn vui lòng thử lại nhé!",
+                  reply: "Máy chủ AI của Google đang chịu tải cao tạm thời khi phân tích tài liệu chuyên sâu. Bạn vui lòng thử lại sau vài giây nhé!",
+                  actions: collectedActions,
                 },
                 200,
                 corsHeaders
               );
             }
+            break;
           }
+        } catch (followUpErr) {
+          console.error("Follow-up Gemini API call failed:", followUpErr);
+          const isTimeout = followUpErr.name === "TimeoutError" || followUpErr.name === "AbortError";
+          if (isTimeout) {
+            return createJsonResponse(
+              {
+                reply: "Quá trình đọc tài liệu kỹ thuật và tổng hợp mất nhiều thời gian hơn dự kiến. Bạn vui lòng thử lại nhé!",
+                actions: collectedActions,
+              },
+              200,
+              corsHeaders
+            );
+          }
+          break;
         }
       }
 
-      // 12. Standard text response (Turn 1 single response)
+      // 12. Extract final text response and return with any collected UI actions
       const rawText =
-        candidate?.content?.parts?.find((p) => p.text)?.text?.trim() ||
+        (currentCandidate?.content?.parts || [])
+          .filter((p) => typeof p.text === "string")
+          .map((p) => p.text)
+          .join("\n")
+          .trim() ||
         "Xin lỗi, hiện tại tôi không thể tìm thấy câu trả lời phù hợp trong Portfolio của Thuận.";
       const replyText = normalizeMarkdownLinks(rawText);
 
-      return createJsonResponse({ reply: replyText }, 200, corsHeaders);
+      return createJsonResponse({ reply: replyText, actions: collectedActions }, 200, corsHeaders);
     } catch (error) {
       console.error("Unhandled Worker Exception:", error);
       return createJsonResponse(

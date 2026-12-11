@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import LanguageToggle from './LanguageToggle'
 import DocumentsModal from './DocumentsModal'
 import portfolioData from '../../data/portfolioData.json'
+import { usePortfolioUI } from '../../context/PortfolioUIContext'
 
 /**
  * Header Component (SpaceX Minimal Edge-Aligned Navigation)
@@ -21,6 +22,23 @@ export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const lastScrollY = useRef(0)
+  const { setFullscreenModal, registerHandler } = usePortfolioUI()
+
+  // Sync DocumentsModal state with PortfolioUIContext and register AI handler
+  useEffect(() => {
+    setFullscreenModal('documents', isDocsModalOpen)
+  }, [isDocsModalOpen, setFullscreenModal])
+
+  useEffect(() => {
+    return () => setFullscreenModal('documents', false)
+  }, [setFullscreenModal])
+
+  useEffect(() => {
+    return registerHandler('documents', {
+      open: () => setIsDocsModalOpen(true),
+      close: () => setIsDocsModalOpen(false),
+    })
+  }, [registerHandler])
 
   // Hide navbar whenever a fullscreen modal or drawer is open
   useEffect(() => {

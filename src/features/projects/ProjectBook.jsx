@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import InfoTemplate from './ProjectDetails/InfoTemplate'
 import portfolioData from '../../data/portfolioData.json'
@@ -7,6 +7,7 @@ import useModalHistory from '../../hooks/useModalHistory'
 import { useGSAPFadeUp } from '../../hooks/useGSAPAnimations'
 import { use3DTilt } from '../../hooks/use3DTilt'
 import { typography } from '../../config/typography'
+import { usePortfolioUI } from '../../context/PortfolioUIContext'
 
 /**
  * ProjectBook Component (Full-Color SpaceX Full-Bleed Cinema + Flight-Deck Overlay)
@@ -22,15 +23,16 @@ export default function ProjectBook() {
   const sectionRef = useGSAPFadeUp({ delay: 0.05, stagger: 0.08 })
   const plateTiltRef = use3DTilt({ maxTilt: 5, perspective: 1100 })
 
-  const projects = portfolioData.projects || []
+  const projects = useMemo(() => portfolioData.projects || [], [])
   const [activeIndex, setActiveIndex] = useState(0)
   const [selectedProject, setSelectedProject] = useState(null)
   const [isClosingDrawer, setIsClosingDrawer] = useState(false)
+  const { setActiveDrawer, registerHandler } = usePortfolioUI()
 
-  const handleOpenDetail = (project) => {
+  const handleOpenDetail = useCallback((project) => {
     setIsClosingDrawer(false)
     setSelectedProject(project)
-  }
+  }, [])
 
   const handleCloseDetail = useCallback(() => {
     if (isClosingDrawer || !selectedProject) return
@@ -42,6 +44,34 @@ export default function ProjectBook() {
   }, [isClosingDrawer, selectedProject])
 
   useModalHistory(Boolean(selectedProject), handleCloseDetail, 'project')
+
+  // Sync drawer state with PortfolioUIContext for desktop left-side ChatBot docking
+  useEffect(() => {
+    if (selectedProject) {
+      setActiveDrawer({ type: 'project', targetId: selectedProject.id })
+    } else {
+      setActiveDrawer((prev) => (prev?.type === 'project' ? null : prev))
+    }
+  }, [selectedProject, setActiveDrawer])
+
+  useEffect(() => {
+    return () => setActiveDrawer((prev) => (prev?.type === 'project' ? null : prev))
+  }, [setActiveDrawer])
+
+  // Register imperative AI navigation handlers
+  useEffect(() => {
+    return registerHandler('project', {
+      selectAndOpen: (projectId, shouldOpenDrawer) => {
+        const idx = projects.findIndex((p) => p.id === projectId)
+        if (idx === -1) return
+        setActiveIndex(idx)
+        if (shouldOpenDrawer) {
+          handleOpenDetail(projects[idx])
+        }
+      },
+      close: handleCloseDetail,
+    })
+  }, [projects, registerHandler, handleOpenDetail, handleCloseDetail])
 
   if (!projects.length) return null
 

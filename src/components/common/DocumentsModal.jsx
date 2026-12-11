@@ -5,6 +5,7 @@ import portfolioData from '../../data/portfolioData.json'
 import { resolveDocumentUrl, resolveDocumentDownloadUrl } from '../../utils/helpers'
 import useModalHistory from '../../hooks/useModalHistory'
 import { typography } from '../../config/typography'
+import { usePortfolioUI } from '../../context/PortfolioUIContext'
 
 /**
  * DocumentsModal Component (Obsidian Monochrome Credentials Dialog)
@@ -19,6 +20,7 @@ export default function DocumentsModal({ isOpen, onClose }) {
 
   const [isRendered, setIsRendered] = useState(isOpen)
   const [isClosing, setIsClosing] = useState(false)
+  const { isDesktop, isChatOpen } = usePortfolioUI()
 
   const handleRequestClose = useCallback(() => {
     if (isClosing) return
@@ -66,6 +68,7 @@ export default function DocumentsModal({ isOpen, onClose }) {
 
   const modalTitle = docData.title?.[currentLang] || docData.title?.vi || 'Hồ sơ & Tài liệu'
   const modalSubtitle = docData.subtitle?.[currentLang] || docData.subtitle?.vi || ''
+  const isSplitWithChat = isDesktop && isChatOpen
 
   return createPortal(
     <div
@@ -73,19 +76,29 @@ export default function DocumentsModal({ isOpen, onClose }) {
       aria-modal="true"
       aria-labelledby="documents-modal-title"
       onClick={handleBackdropClick}
-      className={`fixed inset-0 flex items-center justify-center p-4 sm:p-6 overflow-y-auto ${
-        isClosing ? 'animate-fade-out pointer-events-none' : 'animate-fade-in'
-      }`}
+      className={`fixed inset-0 flex items-center overflow-y-auto transition-all duration-300 ${
+        isSplitWithChat ? 'justify-start' : 'justify-center p-4 sm:p-6'
+      } ${isClosing ? 'animate-fade-out pointer-events-none' : 'animate-fade-in'}`}
       style={{
         zIndex: 'var(--z-modal)',
         backgroundColor: 'var(--bg-overlay)',
         backdropFilter: 'blur(10px)',
         WebkitBackdropFilter: 'blur(10px)',
+        ...(isSplitWithChat
+          ? {
+              paddingLeft: '2rem',
+              paddingRight: 'min(calc(38vw + 2.5rem), 480px)',
+              paddingTop: '1.5rem',
+              paddingBottom: '1.5rem',
+            }
+          : {}),
       }}
     >
       <div
         ref={modalContentRef}
-        className={`relative w-full max-w-4xl overflow-hidden flex flex-col my-auto gpu-accelerated ${
+        className={`relative w-full ${
+          isSplitWithChat ? 'max-w-3xl' : 'max-w-4xl'
+        } overflow-hidden flex flex-col my-auto gpu-accelerated transition-[max-width] duration-300 ${
           isClosing ? 'animate-zoom-out' : 'animate-zoom-in'
         }`}
         style={{

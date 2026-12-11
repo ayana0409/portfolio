@@ -1,8 +1,9 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import portfolioData from '../../data/portfolioData.json'
 import { useGSAPFadeUp } from '../../hooks/useGSAPAnimations'
 import { typography } from '../../config/typography'
+import { usePortfolioUI } from '../../context/PortfolioUIContext'
 
 /**
  * SkillsSection Component (SpaceX Full-Bleed Vehicle Telemetry Spec Sheet)
@@ -16,6 +17,9 @@ export default function SkillsSection() {
   const currentLang = i18n.language === 'en' ? 'en' : 'vi'
   const sectionRef = useGSAPFadeUp({ delay: 0, duration: 0.45, stagger: 0.04 })
   const [hoveredKey, setHoveredKey] = useState(null)
+  const [aiHighlightedKey, setAiHighlightedKey] = useState(null)
+  const highlightTimerRef = useRef(null)
+  const { registerHandler } = usePortfolioUI()
 
   const skillsData = portfolioData.about?.skills || {}
 
@@ -27,6 +31,34 @@ export default function SkillsSection() {
   }))
 
   const [mobileActiveKey, setMobileActiveKey] = useState(categories[0]?.key || '')
+
+  // Register AI highlight handler for desktop band & mobile accordion
+  useEffect(() => {
+    return registerHandler('skills', {
+      highlightCategory: (categoryKey) => {
+        if (!categoryKey) return
+        setAiHighlightedKey(categoryKey)
+        setMobileActiveKey(categoryKey)
+        if (highlightTimerRef.current) {
+          clearTimeout(highlightTimerRef.current)
+        }
+        highlightTimerRef.current = setTimeout(() => {
+          setAiHighlightedKey(null)
+          highlightTimerRef.current = null
+        }, 3500)
+      },
+    })
+  }, [registerHandler])
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) {
+        clearTimeout(highlightTimerRef.current)
+      }
+    }
+  }, [])
+
+  const effectiveKey = hoveredKey ?? aiHighlightedKey
 
   return (
     <section
@@ -193,13 +225,16 @@ export default function SkillsSection() {
         }}
       >
         {categories.map((cat) => {
-          const isDimmed = hoveredKey !== null && hoveredKey !== cat.key
-          const isHighlighted = hoveredKey === cat.key
+          const isDimmed = effectiveKey !== null && effectiveKey !== cat.key
+          const isHighlighted = effectiveKey === cat.key
 
           return (
             <div
               key={cat.key}
-              onMouseEnter={() => setHoveredKey(cat.key)}
+              onMouseEnter={() => {
+                setAiHighlightedKey(null)
+                setHoveredKey(cat.key)
+              }}
               className="w-full flex-1 grid grid-cols-12 items-center hairline-bottom transition-[opacity,background-color,border-color] duration-200"
               style={{
                 paddingInline: 'var(--gutter-x)',

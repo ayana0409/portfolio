@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import portfolioData from '../../data/portfolioData.json'
 import { resolveProjectImage } from '../../utils/helpers'
@@ -6,6 +6,7 @@ import useModalHistory from '../../hooks/useModalHistory'
 import { useGSAPFadeUp } from '../../hooks/useGSAPAnimations'
 import { use3DTilt } from '../../hooks/use3DTilt'
 import { typography } from '../../config/typography'
+import { usePortfolioUI } from '../../context/PortfolioUIContext'
 
 /**
  * ExperienceSection Component (Full-Color SpaceX Full-Bleed Backdrop + Flight-Deck Overlay)
@@ -20,15 +21,16 @@ export default function ExperienceSection() {
   const sectionRef = useGSAPFadeUp({ delay: 0.05, stagger: 0.08 })
   const plateTiltRef = use3DTilt({ maxTilt: 5, perspective: 1100 })
 
-  const experiences = portfolioData.experiences || []
+  const experiences = useMemo(() => portfolioData.experiences || [], [])
   const [activeIndex, setActiveIndex] = useState(0)
   const [selectedExperience, setSelectedExperience] = useState(null)
   const [isClosingDrawer, setIsClosingDrawer] = useState(false)
+  const { setActiveDrawer, registerHandler } = usePortfolioUI()
 
-  const handleOpenDetail = (exp) => {
+  const handleOpenDetail = useCallback((exp) => {
     setIsClosingDrawer(false)
     setSelectedExperience(exp)
-  }
+  }, [])
 
   const handleCloseDetail = useCallback(() => {
     if (isClosingDrawer || !selectedExperience) return
@@ -40,6 +42,34 @@ export default function ExperienceSection() {
   }, [isClosingDrawer, selectedExperience])
 
   useModalHistory(Boolean(selectedExperience), handleCloseDetail, 'experience')
+
+  // Sync drawer state with PortfolioUIContext for desktop left-side ChatBot docking
+  useEffect(() => {
+    if (selectedExperience) {
+      setActiveDrawer({ type: 'experience', targetId: selectedExperience.id })
+    } else {
+      setActiveDrawer((prev) => (prev?.type === 'experience' ? null : prev))
+    }
+  }, [selectedExperience, setActiveDrawer])
+
+  useEffect(() => {
+    return () => setActiveDrawer((prev) => (prev?.type === 'experience' ? null : prev))
+  }, [setActiveDrawer])
+
+  // Register imperative AI navigation handlers
+  useEffect(() => {
+    return registerHandler('experience', {
+      selectAndOpen: (experienceId, shouldOpenDrawer) => {
+        const idx = experiences.findIndex((e) => e.id === experienceId)
+        if (idx === -1) return
+        setActiveIndex(idx)
+        if (shouldOpenDrawer) {
+          handleOpenDetail(experiences[idx])
+        }
+      },
+      close: handleCloseDetail,
+    })
+  }, [experiences, registerHandler, handleOpenDetail, handleCloseDetail])
 
   if (!experiences.length) return null
 

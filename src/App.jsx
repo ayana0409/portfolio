@@ -7,6 +7,7 @@ import ExperienceSection from './features/experience/ExperienceSection'
 import ProjectBook from './features/projects/ProjectBook'
 import ContactSection from './features/contact/ContactSection'
 import ChatBot from './features/chat/ChatBot'
+import { PortfolioUIProvider } from './context/PortfolioUIContext'
 import { scrollToElement } from './utils/helpers'
 import { trackVisit } from './services/tracker'
 
@@ -34,27 +35,29 @@ export default function App() {
   }
 
   return (
-    <MainLayout>
-      {/* ── 00. Hero Banner (Fullscreen SpaceX Style) ── */}
-      <HeroSection onExploreClick={handleExploreClick} />
+    <PortfolioUIProvider>
+      <MainLayout>
+        {/* ── 00. Hero Banner (Fullscreen SpaceX Style) ── */}
+        <HeroSection onExploreClick={handleExploreClick} />
 
-      {/* ── 01. About Me Section ── */}
-      <AboutSection />
+        {/* ── 01. About Me Section ── */}
+        <AboutSection />
 
-      {/* ── 02. Skills & Capabilities ── */}
-      <SkillsSection />
+        {/* ── 02. Skills & Capabilities ── */}
+        <SkillsSection />
 
-      {/* ── 03. Career & Work Experience ── */}
-      <ExperienceSection />
+        {/* ── 03. Career & Work Experience ── */}
+        <ExperienceSection />
 
-      {/* ── 04. 3D Interactive Project Flipbook ── */}
-      <ProjectBook />
+        {/* ── 04. 3D Interactive Project Flipbook ── */}
+        <ProjectBook />
 
-      {/* ── 05. Contact & Inquiries ── */}
-      <ContactSection />
+        {/* ── 05. Contact & Inquiries ── */}
+        <ContactSection />
 
-      {/* ── 06. Floating AI Assistant ChatBot ── */}
-      <ChatBot />
-    </MainLayout>
+        {/* ── 06. Floating AI Assistant ChatBot ── */}
+        <ChatBot />
+      </MainLayout>
+    </PortfolioUIProvider>
   )
 }

@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -9,6 +9,7 @@ import {
 } from '../../../utils/helpers'
 import useModalHistory from '../../../hooks/useModalHistory'
 import { typography } from '../../../config/typography'
+import { usePortfolioUI } from '../../../context/PortfolioUIContext'
 
 /**
  * Normalizes project links into a standardized list supporting both
@@ -116,6 +117,16 @@ export default function InfoTemplate({ project }) {
   const currentLang = i18n.language === 'en' ? 'en' : 'vi'
   const [activeLightboxItem, setActiveLightboxItem] = useState(null)
   const [isClosingLightbox, setIsClosingLightbox] = useState(false)
+  const { setFullscreenModal } = usePortfolioUI()
+
+  // Ensure Lightbox sits cleanly above docked ChatBot when active
+  useEffect(() => {
+    setFullscreenModal('lightbox', Boolean(activeLightboxItem))
+  }, [activeLightboxItem, setFullscreenModal])
+
+  useEffect(() => {
+    return () => setFullscreenModal('lightbox', false)
+  }, [setFullscreenModal])
 
   const handleOpenLightbox = (mediaData) => {
     setIsClosingLightbox(false)

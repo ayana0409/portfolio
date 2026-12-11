@@ -49,6 +49,17 @@ body[data-modal-open="true"] button[aria-label="Trò chuyện với AI"] {
     transform var(--dur-med) var(--ease-cinematic);
 }
 
+/* Keep the docked AI FAB visible in the left whitespace on desktop when only a Drawer is open */
+@media (min-width: 1024px) {
+  body[data-modal-open="true"] .chatbot-fab.chatbot-fab-docked,
+  body[data-modal-open="true"] button.chatbot-fab-docked[aria-label="Chat with AI"],
+  body[data-modal-open="true"] button.chatbot-fab-docked[aria-label="Trò chuyện với AI"] {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+}
+
 /* Hardware acceleration hint for slide-over drawers and modals */
 .gpu-accelerated {
   transform: translateZ(0);
