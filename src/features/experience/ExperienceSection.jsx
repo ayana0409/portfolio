@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import portfolioData from '../../data/portfolioData.json'
 import { resolveProjectImage } from '../../utils/helpers'
@@ -255,135 +256,138 @@ export default function ExperienceSection() {
       </div>
 
       {/* ── Experience Deep-Dive Drawer ───────────────────────────────────── */}
-      {selectedExperience && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={selectedExperience.role?.[currentLang] || 'Experience Details'}
-          onClick={handleCloseDetail}
-          onWheel={(e) => e.stopPropagation()}
-          onTouchMove={(e) => e.stopPropagation()}
-          className={`fixed inset-0 flex justify-end ${
-            isClosingDrawer ? 'animate-fade-out pointer-events-none' : 'animate-fade-in'
-          }`}
-          style={{
-            zIndex: 'var(--z-drawer)',
-            backgroundColor: 'var(--bg-overlay)',
-            backdropFilter: 'blur(8px)',
-            WebkitBackdropFilter: 'blur(8px)',
-          }}
-        >
+      {selectedExperience &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedExperience.role?.[currentLang] || 'Experience Details'}
+            onClick={handleCloseDetail}
             onWheel={(e) => e.stopPropagation()}
             onTouchMove={(e) => e.stopPropagation()}
-            className={`relative w-full md:w-[68%] lg:w-[58%] h-full overflow-y-auto overscroll-contain flex flex-col justify-between p-6 sm:p-10 md:p-12 custom-scrollbar gpu-accelerated ${
-              isClosingDrawer ? 'animate-slide-out-right' : 'animate-slide-in-right'
+            className={`fixed inset-0 flex justify-end ${
+              isClosingDrawer ? 'animate-fade-out pointer-events-none' : 'animate-fade-in'
             }`}
             style={{
-              backgroundColor: 'var(--bg-canvas)',
-              borderLeft: '1px solid var(--border-hairline)',
+              zIndex: 'var(--z-drawer)',
+              backgroundColor: 'var(--bg-overlay)',
+              backdropFilter: 'blur(8px)',
+              WebkitBackdropFilter: 'blur(8px)',
             }}
           >
             <div
-              className="flex items-center justify-between pb-5 hairline-bottom sticky top-0 z-20"
-              style={{ backgroundColor: 'var(--bg-canvas)' }}
+              onClick={(e) => e.stopPropagation()}
+              onWheel={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
+              className={`relative w-full md:w-[68%] lg:w-[58%] h-full overflow-y-auto overscroll-contain flex flex-col justify-between p-6 sm:p-10 md:p-12 custom-scrollbar gpu-accelerated ${
+                isClosingDrawer ? 'animate-slide-out-right' : 'animate-slide-in-right'
+              }`}
+              style={{
+                backgroundColor: 'var(--bg-canvas)',
+                borderLeft: '1px solid var(--border-hairline)',
+              }}
             >
-              <span className="text-sm font-sans" style={{ color: 'var(--ink-muted)' }}>
-                {currentLang === 'vi' ? 'Chi tiết kinh nghiệm' : 'Career Deep Dive'}
-              </span>
+              <div
+                className="flex items-center justify-between pb-5 hairline-bottom sticky top-0 z-20"
+                style={{ backgroundColor: 'var(--bg-canvas)' }}
+              >
+                <span className="text-sm font-sans" style={{ color: 'var(--ink-muted)' }}>
+                  {currentLang === 'vi' ? 'Chi tiết kinh nghiệm' : 'Career Deep Dive'}
+                </span>
 
-              <button type="button" onClick={handleCloseDetail} className="btn-hairline !py-2 !px-4">
-                {currentLang === 'vi' ? 'Đóng' : 'Close'}
-              </button>
-            </div>
-
-            <div className="py-8 space-y-10 flex-1">
-              <div className="space-y-3 hairline-bottom pb-8">
-                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                  <span className={typography.experience.drawer.meta}>
-                    {selectedExperience.period?.[currentLang] || selectedExperience.period?.vi}
-                  </span>
-                  <span className="text-sm font-sans" style={{ color: 'var(--ink-muted)' }}>
-                    {selectedExperience.location?.[currentLang] || selectedExperience.location?.vi}
-                  </span>
-                </div>
-
-                <h2 className={typography.experience.drawer.role}>
-                  {selectedExperience.role?.[currentLang] || selectedExperience.role?.vi}
-                </h2>
-                <p className={typography.experience.drawer.company}>
-                  {selectedExperience.company?.[currentLang] || selectedExperience.company?.vi}
-                </p>
+                <button type="button" onClick={handleCloseDetail} className="btn-hairline !py-2 !px-4">
+                  {currentLang === 'vi' ? 'Đóng' : 'Close'}
+                </button>
               </div>
 
-              <p className={typography.experience.drawer.summary}>
-                {selectedExperience.summary?.[currentLang] || selectedExperience.summary?.vi}
-              </p>
-
-              {selectedExperience.technologies?.length > 0 && (
-                <div className="space-y-3">
-                  <h3 className={typography.experience.drawer.sectionHeading}>
-                    {currentLang === 'vi' ? 'Công nghệ áp dụng' : 'Technologies'}
-                  </h3>
-                  <div className="flex flex-wrap gap-x-5 gap-y-2">
-                    {selectedExperience.technologies.map((tech) => (
-                      <span key={tech} className="text-sm font-mono" style={{ color: 'var(--ink-primary)' }}>
-                        {tech}
-                      </span>
-                    ))}
+              <div className="py-8 space-y-10 flex-1">
+                <div className="space-y-3 hairline-bottom pb-8">
+                  <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                    <span className={typography.experience.drawer.meta}>
+                      {selectedExperience.period?.[currentLang] || selectedExperience.period?.vi}
+                    </span>
+                    <span className="text-sm font-sans" style={{ color: 'var(--ink-muted)' }}>
+                      {selectedExperience.location?.[currentLang] || selectedExperience.location?.vi}
+                    </span>
                   </div>
-                </div>
-              )}
 
-              {selectedResponsibilities.length > 0 && (
-                <div className="space-y-4 pt-2 hairline-top">
-                  <h3 className={`${typography.experience.drawer.sectionHeading} pt-6`}>
-                    {currentLang === 'vi' ? 'Trách nhiệm cốt lõi' : 'Key Responsibilities'}
-                  </h3>
-                  <ul className="space-y-3 list-none p-0 m-0">
-                    {selectedResponsibilities.map((resp, idx) => (
-                      <li key={idx} className="flex items-start gap-4 pb-3 hairline-bottom">
-                        <span className="text-xs font-mono pt-1 shrink-0" style={{ color: 'var(--ink-muted)' }}>
-                          {idx + 1 < 10 ? `0${idx + 1}` : idx + 1}
+                  <h2 className={typography.experience.drawer.role}>
+                    {selectedExperience.role?.[currentLang] || selectedExperience.role?.vi}
+                  </h2>
+                  <p className={typography.experience.drawer.company}>
+                    {selectedExperience.company?.[currentLang] || selectedExperience.company?.vi}
+                  </p>
+                </div>
+
+                <p className={typography.experience.drawer.summary}>
+                  {selectedExperience.summary?.[currentLang] || selectedExperience.summary?.vi}
+                </p>
+
+                {selectedExperience.technologies?.length > 0 && (
+                  <div className="space-y-3">
+                    <h3 className={typography.experience.drawer.sectionHeading}>
+                      {currentLang === 'vi' ? 'Công nghệ áp dụng' : 'Technologies'}
+                    </h3>
+                    <div className="flex flex-wrap gap-x-5 gap-y-2">
+                      {selectedExperience.technologies.map((tech) => (
+                        <span key={tech} className="text-sm font-mono" style={{ color: 'var(--ink-primary)' }}>
+                          {tech}
                         </span>
-                        <span className={typography.experience.drawer.itemText}>{resp}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+                      ))}
+                    </div>
+                  </div>
+                )}
 
-              {selectedAchievements.length > 0 && (
-                <div className="space-y-4 pt-2">
-                  <h3 className={typography.experience.drawer.sectionHeading}>
-                    {currentLang === 'vi' ? 'Thành tựu nổi bật' : 'Key Achievements'}
-                  </h3>
-                  <ul className="space-y-3 list-none p-0 m-0">
-                    {selectedAchievements.map((ach, idx) => (
-                      <li key={idx} className="flex items-start gap-4 pb-3 hairline-bottom">
-                        <span className="text-xs font-mono pt-1 shrink-0" style={{ color: 'var(--ink-muted)' }}>
-                          {idx + 1 < 10 ? `0${idx + 1}` : idx + 1}
-                        </span>
-                        <span className={typography.experience.drawer.itemText}>{ach}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+                {selectedResponsibilities.length > 0 && (
+                  <div className="space-y-4 pt-2 hairline-top">
+                    <h3 className={`${typography.experience.drawer.sectionHeading} pt-6`}>
+                      {currentLang === 'vi' ? 'Trách nhiệm cốt lõi' : 'Key Responsibilities'}
+                    </h3>
+                    <ul className="space-y-3 list-none p-0 m-0">
+                      {selectedResponsibilities.map((resp, idx) => (
+                        <li key={idx} className="flex items-start gap-4 pb-3 hairline-bottom">
+                          <span className="text-xs font-mono pt-1 shrink-0" style={{ color: 'var(--ink-muted)' }}>
+                            {idx + 1 < 10 ? `0${idx + 1}` : idx + 1}
+                          </span>
+                          <span className={typography.experience.drawer.itemText}>{resp}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
-            <div className="pt-5 hairline-top flex items-center justify-between text-sm">
-              <span className="hidden sm:inline font-sans" style={{ color: 'var(--ink-muted)' }}>
-                {currentLang === 'vi' ? 'Nhấn Esc để đóng' : 'Press Esc to close'}
-              </span>
-              <button type="button" onClick={handleCloseDetail} className="link-editorial">
-                {currentLang === 'vi' ? 'Quay lại' : 'Back to timeline'}
-              </button>
+                {selectedAchievements.length > 0 && (
+                  <div className="space-y-4 pt-2">
+                    <h3 className={typography.experience.drawer.sectionHeading}>
+                      {currentLang === 'vi' ? 'Thành tựu nổi bật' : 'Key Achievements'}
+                    </h3>
+                    <ul className="space-y-3 list-none p-0 m-0">
+                      {selectedAchievements.map((ach, idx) => (
+                        <li key={idx} className="flex items-start gap-4 pb-3 hairline-bottom">
+                          <span className="text-xs font-mono pt-1 shrink-0" style={{ color: 'var(--ink-muted)' }}>
+                            {idx + 1 < 10 ? `0${idx + 1}` : idx + 1}
+                          </span>
+                          <span className={typography.experience.drawer.itemText}>{ach}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-5 hairline-top flex items-center justify-between text-sm">
+                <span className="hidden sm:inline font-sans" style={{ color: 'var(--ink-muted)' }}>
+                  {currentLang === 'vi' ? 'Nhấn Esc để đóng' : 'Press Esc to close'}
+                </span>
+                <button type="button" onClick={handleCloseDetail} className="link-editorial">
+                  {currentLang === 'vi' ? 'Quay lại' : 'Back to timeline'}
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   )
 }

@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import InfoTemplate from './ProjectDetails/InfoTemplate'
 import portfolioData from '../../data/portfolioData.json'
@@ -265,64 +266,67 @@ export default function ProjectBook() {
       </div>
 
       {/* ── Project Details Deep-Dive Drawer ──────────────────────────────── */}
-      {selectedProject && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={selectedProject.title?.[currentLang] || 'Project Details'}
-          onClick={handleCloseDetail}
-          onWheel={(e) => e.stopPropagation()}
-          onTouchMove={(e) => e.stopPropagation()}
-          className={`fixed inset-0 flex justify-end ${
-            isClosingDrawer ? 'animate-fade-out pointer-events-none' : 'animate-fade-in'
-          }`}
-          style={{
-            zIndex: 'var(--z-drawer)',
-            backgroundColor: 'var(--bg-overlay)',
-            backdropFilter: 'blur(8px)',
-            WebkitBackdropFilter: 'blur(8px)',
-          }}
-        >
+      {selectedProject &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedProject.title?.[currentLang] || 'Project Details'}
+            onClick={handleCloseDetail}
             onWheel={(e) => e.stopPropagation()}
             onTouchMove={(e) => e.stopPropagation()}
-            className={`relative w-full md:w-[72%] lg:w-[64%] h-full overflow-y-auto overscroll-contain flex flex-col justify-between p-6 sm:p-10 md:p-12 custom-scrollbar gpu-accelerated ${
-              isClosingDrawer ? 'animate-slide-out-right' : 'animate-slide-in-right'
+            className={`fixed inset-0 flex justify-end ${
+              isClosingDrawer ? 'animate-fade-out pointer-events-none' : 'animate-fade-in'
             }`}
             style={{
-              backgroundColor: 'var(--bg-canvas)',
-              borderLeft: '1px solid var(--border-hairline)',
+              zIndex: 'var(--z-drawer)',
+              backgroundColor: 'var(--bg-overlay)',
+              backdropFilter: 'blur(8px)',
+              WebkitBackdropFilter: 'blur(8px)',
             }}
           >
             <div
-              className="flex items-center justify-between pb-5 hairline-bottom sticky top-0 z-30"
-              style={{ backgroundColor: 'var(--bg-canvas)' }}
+              onClick={(e) => e.stopPropagation()}
+              onWheel={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
+              className={`relative w-full md:w-[72%] lg:w-[64%] h-full overflow-y-auto overscroll-contain flex flex-col justify-between p-6 sm:p-10 md:p-12 custom-scrollbar gpu-accelerated ${
+                isClosingDrawer ? 'animate-slide-out-right' : 'animate-slide-in-right'
+              }`}
+              style={{
+                backgroundColor: 'var(--bg-canvas)',
+                borderLeft: '1px solid var(--border-hairline)',
+              }}
             >
-              <span className="text-sm font-sans" style={{ color: 'var(--ink-muted)' }}>
-                {currentLang === 'vi' ? 'Chi tiết dự án' : 'Project Deep Dive'}
-              </span>
+              <div
+                className="flex items-center justify-between pb-5 hairline-bottom sticky top-0 z-30"
+                style={{ backgroundColor: 'var(--bg-canvas)' }}
+              >
+                <span className="text-sm font-sans" style={{ color: 'var(--ink-muted)' }}>
+                  {currentLang === 'vi' ? 'Chi tiết dự án' : 'Project Deep Dive'}
+                </span>
 
-              <button type="button" onClick={handleCloseDetail} className="btn-hairline !py-2 !px-4">
-                {currentLang === 'vi' ? 'Đóng' : 'Close'}
-              </button>
-            </div>
+                <button type="button" onClick={handleCloseDetail} className="btn-hairline !py-2 !px-4">
+                  {currentLang === 'vi' ? 'Đóng' : 'Close'}
+                </button>
+              </div>
 
-            <div className="py-8 flex-1">
-              <InfoTemplate project={selectedProject} />
-            </div>
+              <div className="py-8 flex-1">
+                <InfoTemplate project={selectedProject} />
+              </div>
 
-            <div className="pt-5 hairline-top flex items-center justify-between text-sm">
-              <span className="hidden sm:inline font-sans" style={{ color: 'var(--ink-muted)' }}>
-                {currentLang === 'vi' ? 'Nhấn Esc để đóng' : 'Press Esc to close'}
-              </span>
-              <button type="button" onClick={handleCloseDetail} className="link-editorial">
-                {currentLang === 'vi' ? 'Quay lại danh sách' : 'Back to projects'}
-              </button>
+              <div className="pt-5 hairline-top flex items-center justify-between text-sm">
+                <span className="hidden sm:inline font-sans" style={{ color: 'var(--ink-muted)' }}>
+                  {currentLang === 'vi' ? 'Nhấn Esc để đóng' : 'Press Esc to close'}
+                </span>
+                <button type="button" onClick={handleCloseDetail} className="link-editorial">
+                  {currentLang === 'vi' ? 'Quay lại danh sách' : 'Back to projects'}
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   )
 }
