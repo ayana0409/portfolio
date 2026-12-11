@@ -142,6 +142,9 @@ function normalizeMarkdownLinks(raw) {
   if (!raw || typeof raw !== "string") return "";
   let text = raw;
 
+  // 0. **[label](url)** -> [label](url)
+  text = text.replace(/\*\*\[([^\]]+)\]\s*(\r?\n\s*)?\(([^\s)]+)\)\*\*/g, "[$1]($3)");
+
   // 1. **[label]**\n(url) or **[label]**(url) -> [label](url)
   text = text.replace(/\*\*\[([^\]]+)\]\*\*\s*(\r?\n\s*)?\(([^\s)]+)\)/g, "[$1]($3)");
 

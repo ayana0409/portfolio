@@ -61,6 +61,7 @@ function getActionChipLabel(action, isEn) {
 function normalizeMarkdownText(raw) {
   if (!raw || typeof raw !== 'string') return ''
   let text = raw
+  text = text.replace(/\*\*\[([^\]]+)\]\s*(\r?\n\s*)?\(([^\s)]+)\)\*\*/g, '[$1]($3)')
   text = text.replace(/\*\*\[([^\]]+)\]\*\*\s*(\r?\n\s*)?\(([^\s)]+)\)/g, '[$1]($3)')
   text = text.replace(/\[\*\*([^\]]+)\*\*\]\s*(\r?\n\s*)?\(([^\s)]+)\)/g, '[$1]($3)')
   text = text.replace(/\[([^\]]+)\]\s*\r?\n\s*\(([^\s)]+)\)/g, '[$1]($2)')
@@ -354,9 +355,10 @@ export default function ChatBot() {
       }
 
       if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
+        const inner = part.slice(2, -2)
         return (
-          <strong key={index} className="font-semibold" style={{ color: 'var(--ink-primary)' }}>
-            {part.slice(2, -2)}
+          <strong key={index} className="font-semibold break-words" style={{ color: 'var(--ink-primary)' }}>
+            {inner !== text ? formatInlineText(inner) : inner}
           </strong>
         )
       }
@@ -365,7 +367,7 @@ export default function ChatBot() {
         return (
           <code
             key={index}
-            className="px-1.5 py-0.5 font-mono text-xs"
+            className="px-1.5 py-0.5 font-mono text-xs break-words"
             style={{
               backgroundColor: 'var(--bg-canvas)',
               border: '1px solid var(--border-hairline)',
@@ -429,7 +431,7 @@ export default function ChatBot() {
         return (
           <div key={lineIndex} className="flex items-start gap-2 my-0.5">
             <span aria-hidden="true" style={{ color: 'var(--ink-muted)' }}>-</span>
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               {formatInlineText(cleanContent)}
               {cursorElement}
             </div>
@@ -445,7 +447,7 @@ export default function ChatBot() {
             <span className="font-mono text-xs shrink-0" style={{ color: 'var(--ink-muted)' }}>
               {num}.
             </span>
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               {formatInlineText(numContent)}
               {cursorElement}
             </div>
@@ -597,7 +599,7 @@ export default function ChatBot() {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
+          <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4 custom-scrollbar">
             {messages.map((msg) => {
               const isUser = msg.sender === 'user'
               const hasActions = !isUser && Array.isArray(msg.actions) && msg.actions.length > 0
@@ -607,7 +609,7 @@ export default function ChatBot() {
                   className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
                 >
                   <div
-                    className="max-w-[86%] px-3.5 py-2.5 text-sm leading-relaxed font-sans"
+                    className="max-w-[86%] min-w-0 break-words [overflow-wrap:anywhere] px-3.5 py-2.5 text-sm leading-relaxed font-sans"
                     style={
                       isUser
                         ? {
