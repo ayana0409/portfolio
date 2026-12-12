@@ -18,7 +18,7 @@ import { trackVisit } from './services/tracker'
  * - AboutSection (Backend developer narrative & stats)
  * - SkillsSection (Categorized skill matrix with interactive vertical stack)
  * - ExperienceSection (Career & Work experience showcase with deep-dive drawer)
- * - ProjectBook (3D interactive flipbook for projects)
+ * - ProjectBook (Full-bleed interactive project showcase with deep-dive drawer)
  * - ContactSection (Direct contact & social links)
  * - ChatBot (Floating AI assistant powered by Cloudflare Worker + Gemini)
  * - Edge Visitor Access Logging (Cloudflare D1: portfolio_access_history)
@@ -44,7 +44,7 @@ export default function App() {
         {/* ── 03. Career & Work Experience ── */}
         <ExperienceSection />
 
-        {/* ── 04. 3D Interactive Project Flipbook ── */}
+        {/* ── 04. Full-Bleed Interactive Project Showcase ── */}
         <ProjectBook />
 
         {/* ── 05. Contact & Inquiries ── */}

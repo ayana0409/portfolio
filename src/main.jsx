@@ -7,7 +7,5 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 
-// In React 19, StrictMode double-invokes effects which causes DOM-manipulation
-// libraries like react-pageflip (StPageFlip) to crash on initial remount.
-// Rendering App directly ensures stable DOM lifecycle for 3D canvas/flipbook.
+// Render App directly for stable GSAP ScrollTrigger and WebGL canvas lifecycle.
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)
