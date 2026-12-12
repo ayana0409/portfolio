@@ -73,6 +73,11 @@ html.nav-jumping {
   scroll-snap-type: none !important;
 }
 
+html.glide-scrolling {
+  scroll-snap-type: none !important;
+  scroll-behavior: auto !important;
+}
+
 @media (pointer: coarse) and (min-height: 540px) {
   html {
     scroll-behavior: auto !important;

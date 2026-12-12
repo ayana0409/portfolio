@@ -6,6 +6,7 @@ import DocumentsModal from '../../components/common/DocumentsModal'
 import heroBg from '../../assets/images/background/hero-bg.webp'
 import { typography } from '../../config/typography'
 import { usePortfolioUI } from '../../context/PortfolioUIContext'
+import { smoothGlideToY, cancelSmoothGlide } from '../../utils/helpers'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -82,14 +83,12 @@ export default function HeroSection({ onExploreClick }) {
 
         // Scroll-driven pinned descent (desktop fine-pointer only; mobile touch relies on clean native snap)
         let cleanupPinClass = null
-        let autoScrollTimer = null
         if (bgZoomRef.current && !finePointer) {
           gsap.set(bgZoomRef.current, { scale: 1.2 })
         }
         if (bgZoomRef.current && finePointer) {
           const htmlEl = document.documentElement
           htmlEl.classList.add('hero-pinning')
-          let isAutoScrolling = false
 
           const scrollTl = gsap.timeline({
             scrollTrigger: {
@@ -108,21 +107,15 @@ export default function HeroSection({ onExploreClick }) {
               onLeave: (self) => {
                 htmlEl.classList.remove('hero-pinning')
                 if (window.__headerNavigating) return
-                if (self.direction === 1 && !isAutoScrolling) {
-                  isAutoScrolling = true
-                  document.getElementById('about')?.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start',
-                  })
-                  clearTimeout(autoScrollTimer)
-                  autoScrollTimer = setTimeout(() => {
-                    isAutoScrolling = false
-                  }, 700)
+                if (self.direction === 1) {
+                  const aboutEl = document.getElementById('about')
+                  if (!aboutEl) return
+                  smoothGlideToY(aboutEl.offsetTop, { duration: 0.5 })
                 }
               },
               // Keep snap enabled when scrolling up from About so it glides smoothly to top (0)
               onEnterBack: () => {
-                if (!isAutoScrolling && !window.__headerNavigating) {
+                if (!window.__headerNavigating) {
                   htmlEl.classList.remove('hero-pinning')
                 }
               },
@@ -160,7 +153,7 @@ export default function HeroSection({ onExploreClick }) {
 
           cleanupPinClass = () => {
             window.removeEventListener('scroll', syncTopPinState)
-            clearTimeout(autoScrollTimer)
+            cancelSmoothGlide()
             htmlEl.classList.remove('hero-pinning')
           }
         }

@@ -1,6 +1,7 @@
 /**
  * General utility helper functions for the portfolio application.
  */
+import { gsap } from 'gsap'
 
 // Dynamically bundle and resolve all local images in src/assets/images
 const localImages = import.meta.glob('/src/assets/images/**/*.{png,jpg,jpeg,svg,webp,gif,avif}', {
@@ -225,6 +226,80 @@ export function scrollToElement(elementId, offset = 0) {
   window.scrollTo({
     top: offsetPosition,
     behavior: 'smooth',
+  })
+}
+
+let activeGlideTween = null
+let activeGlideCleanup = null
+
+/**
+ * Cancels any active GSAP scroll glide and restores navigation flags cleanly.
+ */
+export function cancelSmoothGlide() {
+  if (activeGlideTween) {
+    activeGlideTween.kill()
+    activeGlideTween = null
+  }
+  if (activeGlideCleanup) {
+    activeGlideCleanup()
+    activeGlideCleanup = null
+  }
+}
+
+/**
+ * Smoothly glides the window to a target Y coordinate using GSAP while
+ * absorbing trailing wheel/touch inertia and disabling CSS scroll-snap
+ * so the browser cannot cancel or snap the scroll backward mid-flight.
+ *
+ * @param {number} targetY - Target vertical scroll offset in pixels
+ * @param {{ duration?: number, onComplete?: () => void }} [options]
+ */
+export function smoothGlideToY(targetY, { duration = 0.52, onComplete } = {}) {
+  if (typeof window === 'undefined') return
+
+  cancelSmoothGlide()
+
+  const htmlEl = document.documentElement
+  window.__headerNavigating = true
+  htmlEl.classList.add('nav-jumping', 'glide-scrolling')
+  htmlEl.classList.remove('hero-pinning')
+
+  const absorbEvent = (e) => {
+    if (e.cancelable) {
+      e.preventDefault()
+    }
+  }
+
+  window.addEventListener('wheel', absorbEvent, { passive: false })
+  window.addEventListener('touchmove', absorbEvent, { passive: false })
+
+  const cleanup = () => {
+    window.removeEventListener('wheel', absorbEvent)
+    window.removeEventListener('touchmove', absorbEvent)
+    htmlEl.classList.remove('nav-jumping', 'glide-scrolling')
+    window.__headerNavigating = false
+  }
+
+  activeGlideCleanup = cleanup
+
+  const proxy = { y: window.scrollY || document.documentElement.scrollTop }
+  activeGlideTween = gsap.to(proxy, {
+    y: targetY,
+    duration,
+    ease: 'power2.out',
+    overwrite: 'auto',
+    onUpdate: () => {
+      window.scrollTo({ top: proxy.y, behavior: 'instant' })
+    },
+    onComplete: () => {
+      window.scrollTo({ top: targetY, behavior: 'instant' })
+      activeGlideTween = null
+      if (activeGlideCleanup) {
+        activeGlideCleanup()
+        activeGlideCleanup = null
+      }
+      onComplete?.()
+    },
   })
 }
 
