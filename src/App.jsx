@@ -8,7 +8,6 @@ import ProjectBook from './features/projects/ProjectBook'
 import ContactSection from './features/contact/ContactSection'
 import ChatBot from './features/chat/ChatBot'
 import { PortfolioUIProvider } from './context/PortfolioUIContext'
-import { scrollToElement } from './utils/helpers'
 import { trackVisit } from './services/tracker'
 
 /**
@@ -30,15 +29,11 @@ export default function App() {
     trackVisit()
   }, [])
 
-  const handleExploreClick = () => {
-    scrollToElement('projects', 80)
-  }
-
   return (
     <PortfolioUIProvider>
       <MainLayout>
         {/* ── 00. Hero Banner (Fullscreen SpaceX Style) ── */}
-        <HeroSection onExploreClick={handleExploreClick} />
+        <HeroSection />
 
         {/* ── 01. About Me Section ── */}
         <AboutSection />

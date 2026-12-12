@@ -1,11 +1,11 @@
-import React, { useState, useLayoutEffect, useRef } from 'react'
+import React, { useState, useLayoutEffect, useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useTranslation } from 'react-i18next'
-import { scrollToElement } from '../../utils/helpers'
 import DocumentsModal from '../../components/common/DocumentsModal'
 import heroBg from '../../assets/images/background/hero-bg.webp'
 import { typography } from '../../config/typography'
+import { usePortfolioUI } from '../../context/PortfolioUIContext'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -22,6 +22,16 @@ export default function HeroSection({ onExploreClick }) {
   const { i18n } = useTranslation('portfolio')
   const currentLang = i18n.language === 'en' ? 'en' : 'vi'
   const [isDocsModalOpen, setIsDocsModalOpen] = useState(false)
+  const { jumpToSection, setFullscreenModal } = usePortfolioUI()
+
+  // Keep DocumentsModal state synced with PortfolioUIContext for desktop split-screen with ChatBot
+  useEffect(() => {
+    setFullscreenModal('documents', isDocsModalOpen)
+  }, [isDocsModalOpen, setFullscreenModal])
+
+  useEffect(() => {
+    return () => setFullscreenModal('documents', false)
+  }, [setFullscreenModal])
 
   const heroRef = useRef(null)
   const contentRef = useRef(null)
@@ -248,7 +258,7 @@ export default function HeroSection({ onExploreClick }) {
       onExploreClick()
       return
     }
-    scrollToElement('projects', 0)
+    jumpToSection('projects')
   }
 
   const roleText =
