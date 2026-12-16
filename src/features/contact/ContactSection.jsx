@@ -4,30 +4,26 @@ import { useTranslation } from 'react-i18next'
 import portfolioData from '../../data/portfolioData.json'
 import { typography } from '../../config/typography'
 import Footer from '../../components/common/Footer'
-import contractBg from '../../assets/images/background/contract-bg.webp'
 
 /**
- * ContactSection Component (Inverted Daylight Earth Orbital Finale)
+ * ContactSection Component (Daylight Earth & Rising Sun Orbital Finale)
  *
- * Completes the orbital day/night bookend with HeroSection:
- * - Hero (00): Night-side Earth rising from the bottom (zooms in & moves up on scroll)
- * - Contact (05): Sunlit daytime Earth at the top (zooms out & moves down, then reveals contact info)
+ * Completes the 3D orbital day/night bookend with HeroSection:
+ * - Hero (00): Night-side Earth (NASA Black Marble city lights) + backlit blue rim
+ * - Contact (05): Sunlit daytime Earth + rising Solar Corona from EarthOrbitalCanvas
  */
 export default function ContactSection() {
   const { t, i18n } = useTranslation('portfolio')
   const currentLang = i18n.language === 'en' ? 'en' : 'vi'
   const sectionRef = useRef(null)
-  const dayEarthRef = useRef(null)
-  const bgZoomRef = useRef(null)
   const headerRef = useRef(null)
   const statementRef = useRef(null)
   const channelsRef = useRef(null)
 
-  // Inverted scroll-driven ascent/zoom-out + delayed info reveal + 60fps pointer parallax
+  // Staggered editorial reveal synced with section entry
   useLayoutEffect(() => {
     const root = sectionRef.current
-    const el = dayEarthRef.current
-    if (!root || !el || typeof window === 'undefined') return
+    if (!root || typeof window === 'undefined') return
 
     const revealTargets = [headerRef.current, statementRef.current, channelsRef.current].filter(
       Boolean
@@ -38,90 +34,55 @@ export default function ContactSection() {
       {
         motionOK: '(prefers-reduced-motion: no-preference)',
         motionReduce: '(prefers-reduced-motion: reduce)',
-        finePointer: '(pointer: fine)',
       },
       (context) => {
-        const { motionOK, finePointer } = context.conditions
+        const { motionOK } = context.conditions
 
         if (!motionOK) {
-          if (bgZoomRef.current) {
-            gsap.set(bgZoomRef.current, { scale: 1.2 })
-          }
           if (revealTargets.length) {
             gsap.set(revealTargets, { opacity: 1, y: 0 })
           }
           return
         }
 
-        // Opposite of Hero: automatically animate Earth down & zoom out, then reveal info on enter
-        let observer = null
-        if (bgZoomRef.current) {
-          const autoTl = gsap.timeline({ paused: true })
+        const autoTl = gsap.timeline({ paused: true })
 
+        if (revealTargets.length) {
           autoTl.fromTo(
-            bgZoomRef.current,
-            { scale: 1.38, yPercent: -8, force3D: true },
-            { scale: 1.2, yPercent: 0, duration: 1.0, ease: 'power3.out', force3D: true },
-            0
-          )
-
-          if (revealTargets.length) {
-            autoTl.fromTo(
-              revealTargets,
-              { opacity: 0, y: 28 },
-              {
-                opacity: 1,
-                y: 0,
-                duration: 0.65,
-                stagger: 0.1,
-                ease: 'power2.out',
-              },
-              0.25
-            )
-          }
-
-          // Use IntersectionObserver so it triggers reliably regardless of Hero's pin-spacer offset.
-          // Only reset when Contact scrolls completely below the viewport to avoid flickering during swipes.
-          let hasEntered = false
-          observer = new IntersectionObserver(
-            (entries) => {
-              const entry = entries[0]
-              if (!entry) return
-              if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
-                if (!hasEntered) {
-                  hasEntered = true
-                  autoTl.restart()
-                }
-              } else if (!entry.isIntersecting && entry.boundingClientRect.top >= window.innerHeight - 10) {
-                hasEntered = false
-                autoTl.pause(0)
-              }
+            revealTargets,
+            { opacity: 0, y: 28 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.65,
+              stagger: 0.1,
+              ease: 'power2.out',
             },
-            { threshold: [0, 0.15] }
+            0.12
           )
-          observer.observe(root)
         }
 
-        if (!finePointer) {
-          return () => {
-            observer?.disconnect()
-          }
-        }
+        let hasEntered = false
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const entry = entries[0]
+            if (!entry) return
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
+              if (!hasEntered) {
+                hasEntered = true
+                autoTl.restart()
+              }
+            } else if (!entry.isIntersecting && entry.boundingClientRect.top >= window.innerHeight - 10) {
+              hasEntered = false
+              autoTl.pause(0)
+            }
+          },
+          { threshold: [0, 0.15] }
+        )
+        observer.observe(root)
 
-        const moveX = gsap.quickTo(el, 'x', { duration: 1.0, ease: 'power3.out' })
-        const moveY = gsap.quickTo(el, 'y', { duration: 1.0, ease: 'power3.out' })
-
-        const handlePointerMove = (e) => {
-          const nx = (e.clientX / window.innerWidth - 0.5) * 24
-          const ny = (e.clientY / window.innerHeight - 0.5) * 10
-          moveX(nx)
-          moveY(ny)
-        }
-
-        window.addEventListener('pointermove', handlePointerMove, { passive: true })
         return () => {
-          observer?.disconnect()
-          window.removeEventListener('pointermove', handlePointerMove)
+          observer.disconnect()
         }
       }
     )
@@ -164,35 +125,13 @@ export default function ContactSection() {
       className="relative w-full min-h-[100dvh] h-[100dvh] flex flex-col justify-between overflow-hidden"
       style={{ paddingTop: 'calc(var(--header-height) + var(--space-8))' }}
     >
-      {/* Real Daylight Earth Background (Inverted at top) with subtle parallax overscan */}
-      <div
-        ref={dayEarthRef}
-        aria-hidden="true"
-        className="absolute -inset-6 pointer-events-none select-none"
-      >
-        <div
-          ref={bgZoomRef}
-          className="w-full h-full origin-center will-change-transform transform-gpu"
-          style={{ backfaceVisibility: 'hidden' }}
-        >
-          <img
-            src={contractBg}
-            alt=""
-            draggable={false}
-            decoding="async"
-            className="w-full h-full object-cover object-top transform-gpu"
-            style={{ backfaceVisibility: 'hidden' }}
-          />
-        </div>
-      </div>
-
-      {/* Subtle Top Readability Scrim behind Header & Section Title */}
+      {/* Subtle Readability Scrim over the sunlit 3D Daytime Earth & Rising Sun */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'linear-gradient(to bottom, rgba(0,0,0,0.52) 0%, rgba(0,0,0,0.28) 24%, transparent 60%)',
+            'radial-gradient(ellipse 68% 58% at 24% 48%, rgba(2,4,8,0.52) 0%, transparent 78%), linear-gradient(to bottom, rgba(2,4,8,0.44) 0%, transparent 28%, rgba(2,4,8,0.32) 100%)',
         }}
       />
 
@@ -215,6 +154,7 @@ export default function ContactSection() {
           style={{
             fontSize: 'clamp(1.75rem, 4.2vw, 4rem)',
             color: 'var(--ink-primary)',
+            textShadow: '0 2px 24px rgba(2, 4, 8, 0.72)',
           }}
         >
           {currentLang === 'vi'

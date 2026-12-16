@@ -32,9 +32,6 @@ export function useScrollSnap() {
         duration: 0.55,
         onComplete: () => {
           isSnapping = false
-          if (window.scrollY <= 8) {
-            document.documentElement.classList.add('hero-pinning')
-          }
         },
       })
     }

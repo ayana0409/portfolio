@@ -1,23 +1,16 @@
 import React, { useState, useLayoutEffect, useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useTranslation } from 'react-i18next'
 import DocumentsModal from '../../components/common/DocumentsModal'
-import heroBg from '../../assets/images/background/hero-bg.webp'
 import { typography } from '../../config/typography'
 import { usePortfolioUI } from '../../context/PortfolioUIContext'
-import { smoothGlideToY, cancelSmoothGlide } from '../../utils/helpers'
-
-gsap.registerPlugin(ScrollTrigger)
 
 /**
  * HeroSection Component (Master-Timeline SpaceX Earth Orbital Stage)
  *
- * Built per .skills/gsap-web, .skills/60fps-animation & .skills/accessible-animation:
+ * Layered directly over the persistent WebGL EarthOrbitalCanvas (night-side hemisphere):
  * - Single coordinated GSAP master timeline with masked line-wipe headline reveal
- * - Tiered gsap.matchMedia() gating (full parallax vs 150ms opacity fade)
- * - Live 60fps mouse-steered orbital horizon parallax using gsap.quickTo
- * - Real Earth horizon photography background
+ * - Tiered gsap.matchMedia() gating (full motion vs 160ms opacity fade)
  */
 export default function HeroSection({ onExploreClick }) {
   const { i18n } = useTranslation('portfolio')
@@ -40,8 +33,6 @@ export default function HeroSection({ onExploreClick }) {
   const titleRef = useRef(null)
   const sloganRef = useRef(null)
   const actionsRef = useRef(null)
-  const horizonRef = useRef(null)
-  const bgZoomRef = useRef(null)
 
   // Run before first browser paint to prevent FOUC on initial load
   useLayoutEffect(() => {
@@ -54,19 +45,13 @@ export default function HeroSection({ onExploreClick }) {
       {
         motionOK: '(prefers-reduced-motion: no-preference)',
         motionReduce: '(prefers-reduced-motion: reduce)',
-        finePointer: '(pointer: fine)',
       },
       (context) => {
-        const { motionOK, finePointer } = context.conditions
+        const { motionOK } = context.conditions
 
         if (!motionOK) {
           // Tier 2 reduced-motion: soft 160ms opacity reveal, zero spatial travel
-          if (bgZoomRef.current) {
-            gsap.set(bgZoomRef.current, { scale: 1.2 })
-          }
-
           const targets = [
-            horizonRef.current,
             roleRef.current,
             titleRef.current,
             sloganRef.current,
@@ -81,106 +66,16 @@ export default function HeroSection({ onExploreClick }) {
           return
         }
 
-        // Scroll-driven pinned descent (desktop fine-pointer only; mobile touch relies on clean native snap)
-        let cleanupPinClass = null
-        if (bgZoomRef.current && !finePointer) {
-          gsap.set(bgZoomRef.current, { scale: 1.2 })
-        }
-        if (bgZoomRef.current && finePointer) {
-          const htmlEl = document.documentElement
-          htmlEl.classList.add('hero-pinning')
-
-          const scrollTl = gsap.timeline({
-            scrollTrigger: {
-              trigger: root,
-              start: 'top top',
-              end: '+=32%',
-              pin: true,
-              pinSpacing: true,
-              scrub: 0.25,
-              anticipatePin: 1,
-              onEnter: () => {
-                if (!window.__headerNavigating) {
-                  htmlEl.classList.add('hero-pinning')
-                }
-              },
-              onLeave: (self) => {
-                htmlEl.classList.remove('hero-pinning')
-                if (window.__headerNavigating) return
-                if (self.direction === 1) {
-                  const aboutEl = document.getElementById('about')
-                  if (!aboutEl) return
-                  smoothGlideToY(aboutEl.offsetTop, { duration: 0.5 })
-                }
-              },
-              // Keep snap enabled when scrolling up from About so it glides smoothly to top (0)
-              onEnterBack: () => {
-                if (!window.__headerNavigating) {
-                  htmlEl.classList.remove('hero-pinning')
-                }
-              },
-              onLeaveBack: () => {
-                if (!window.__headerNavigating) {
-                  htmlEl.classList.add('hero-pinning')
-                }
-              },
-            },
-          })
-
-          // Ensure hero-pinning is always restored once scroll settles near top (handles subpixel snap offsets)
-          const syncTopPinState = () => {
-            if (!window.__headerNavigating && window.scrollY <= 8) {
-              htmlEl.classList.add('hero-pinning')
-            }
-          }
-          window.addEventListener('scroll', syncTopPinState, { passive: true })
-
-          scrollTl.fromTo(
-            bgZoomRef.current,
-            { scale: 1.2, yPercent: 0, force3D: true },
-            { scale: 1.38, yPercent: -10, ease: 'none', force3D: true },
-            0
-          )
-
-          if (contentRef.current) {
-            scrollTl.fromTo(
-              contentRef.current,
-              { opacity: 1, y: 0 },
-              { opacity: 0, y: -36, ease: 'power1.in' },
-              0.15
-            )
-          }
-
-          cleanupPinClass = () => {
-            window.removeEventListener('scroll', syncTopPinState)
-            cancelSmoothGlide()
-            htmlEl.classList.remove('hero-pinning')
-          }
-        }
-
-        // Single orchestrated GSAP master timeline (per .skills/gsap-web)
-        // Elements start with CSS opacity-0 to guarantee zero FOUC before timeline runs
+        // Single orchestrated GSAP master timeline (zero FOUC via initial CSS opacity-0)
         const tl = gsap.timeline({
           defaults: { ease: 'power3.out', duration: 0.75 },
         })
 
         tl.fromTo(
-          horizonRef.current,
-          { y: 36, scale: 1.06, opacity: 0 },
-          {
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 1.25,
-            clearProps: 'scale',
-          }
+          roleRef.current,
+          { y: 16, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.55, clearProps: 'transform' }
         )
-          .fromTo(
-            roleRef.current,
-            { y: 16, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.55, clearProps: 'transform' },
-            '-=0.9'
-          )
           .fromTo(
             titleRef.current,
             { yPercent: 130, opacity: 0 },
@@ -191,7 +86,7 @@ export default function HeroSection({ onExploreClick }) {
               ease: 'power4.out',
               clearProps: 'transform',
             },
-            '-=0.35'
+            '-=0.3'
           )
           .fromTo(
             sloganRef.current,
@@ -211,35 +106,6 @@ export default function HeroSection({ onExploreClick }) {
             },
             '-=0.4'
           )
-
-        // Damped 60fps pointer parallax on Earth horizon (fine pointers only)
-        if (finePointer && horizonRef.current) {
-          const moveHorizonX = gsap.quickTo(horizonRef.current, 'x', {
-            duration: 1.0,
-            ease: 'power3.out',
-          })
-          const moveHorizonY = gsap.quickTo(horizonRef.current, 'y', {
-            duration: 1.0,
-            ease: 'power3.out',
-          })
-
-          const handlePointerMove = (e) => {
-            const normX = (e.clientX / window.innerWidth - 0.5) * -26
-            const normY = (e.clientY / window.innerHeight - 0.5) * -12
-            moveHorizonX(normX)
-            moveHorizonY(normY)
-          }
-
-          window.addEventListener('pointermove', handlePointerMove, { passive: true })
-          return () => {
-            window.removeEventListener('pointermove', handlePointerMove)
-            cleanupPinClass?.()
-          }
-        }
-
-        return () => {
-          cleanupPinClass?.()
-        }
       }
     )
 
@@ -277,35 +143,13 @@ export default function HeroSection({ onExploreClick }) {
         paddingBottom: '10dvh',
       }}
     >
-      {/* Real Earth Horizon Background with subtle parallax overscan */}
-      <div
-        ref={horizonRef}
-        aria-hidden="true"
-        className="absolute -inset-6 pointer-events-none select-none opacity-0"
-      >
-        <div
-          ref={bgZoomRef}
-          className="w-full h-full origin-center will-change-transform transform-gpu"
-          style={{ backfaceVisibility: 'hidden' }}
-        >
-          <img
-            src={heroBg}
-            alt=""
-            draggable={false}
-            decoding="async"
-            className="w-full h-full object-cover object-bottom transform-gpu"
-            style={{ backfaceVisibility: 'hidden' }}
-          />
-        </div>
-      </div>
-
-      {/* Subtle bottom fade into canvas & contrast scrim behind hero typography */}
+      {/* Subtle typography contrast scrim over the live 3D Night Earth */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse 70% 50% at 50% 45%, rgba(0,0,0,0.45) 0%, transparent 100%), linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, transparent 35%, transparent 78%, var(--bg-canvas) 100%)',
+            'radial-gradient(ellipse 68% 46% at 50% 44%, rgba(2,4,8,0.48) 0%, transparent 100%)',
         }}
       />
 

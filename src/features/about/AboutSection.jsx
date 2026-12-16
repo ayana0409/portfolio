@@ -46,11 +46,14 @@ export default function AboutSection() {
       className="relative w-full min-h-[100dvh] h-[100dvh] flex flex-col justify-between hairline-top overflow-hidden"
       style={{ paddingTop: 'calc(var(--header-height) + var(--space-8))' }}
     >
-      {/* Subtle Right-Edge Orbital Rim Glow */}
+      {/* Subtle Right-Edge Orbital Rim Glow + Left Readability Scrim over 3D Earth */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none"
-        style={{ background: 'var(--glow-about-side)' }}
+        style={{
+          background:
+            'radial-gradient(ellipse 68% 78% at 18% 52%, rgba(2, 4, 8, 0.72) 0%, rgba(2, 4, 8, 0.35) 54%, transparent 82%), var(--glow-about-side)',
+        }}
       />
 
       {/* Monumental Watermark Section Number (Desktop) */}

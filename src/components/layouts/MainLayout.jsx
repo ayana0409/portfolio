@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import Header from '../common/Header'
-import CosmicBackground from '../common/CosmicBackground'
+import EarthOrbitalCanvas from '../common/EarthOrbitalCanvas'
 import { useScrollSnap } from '../../hooks/useScrollSnap'
 
 /**
@@ -55,8 +55,8 @@ export default function MainLayout({ children }) {
         color: 'var(--ink-primary)',
       }}
     >
-      {/* 3D Forward-Flight Starfield */}
-      <CosmicBackground />
+      {/* Persistent 3D WebGL Earth & Counter-Rotating Starfield */}
+      <EarthOrbitalCanvas />
 
       {/* Static subtle top orbital vignette */}
       <div
