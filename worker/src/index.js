@@ -354,16 +354,16 @@ function buildSystemInstruction(data) {
 [AVAILABLE TECHNICAL REPOSITORY DOCUMENTS & TOOL USE]
 You have access to a tool named 'fetchRepositoryDocument' that can read full technical documentation files from the repository.
 Available documents in repository:
-- docs/projects/quick-bite/quick-bite-payment-inventory-springboot-guide.md: Payment & Inventory Services in Java 21 / Spring Boot 3.3 (Hexagonal Architecture, Outbox/Inbox ledger, Saga Kafka events, Mock Payment Gateway Sandbox, Stock Reservation & Optimistic Locking).
-- docs/projects/quick-bite/quick-bite-catalog-notification-gateway-nestjs-guide.md: NestJS 11 Catalog, Notification & Edge Gateway (PostGIS geospatial queries, 2-Layer Redis Cache, Request Coalescing, Socket.IO real-time).
+- docs/projects/quick-bite/quick-bite-payment-inventory-springboot-guide.md: Payment & Inventory Services in Java / Spring Boot (Hexagonal Architecture, Outbox/Inbox ledger, Saga Kafka events, Mock Payment Gateway Sandbox, Stock Reservation & Optimistic Locking).
+- docs/projects/quick-bite/quick-bite-catalog-notification-gateway-nestjs-guide.md: NestJS Catalog, Notification & Edge Gateway (PostGIS geospatial queries, 2-Layer Redis Cache, Request Coalescing, Socket.IO real-time).
 - docs/projects/quick-bite/quick-bite-identity-order-abp-guide.md: Identity & Order Services in .NET / ABP Framework (DDD Layered Architecture, OpenIddict OIDC/JWKS on PostgreSQL, Order Service on MySQL, MassTransit Kafka Saga Orchestration & State Machine, Outbox/Inbox Pattern).
-- docs/projects/quick-bite/quick-bite-order-electronic-bill-quicksign-design.md: Electronic Bill / Receipt Digital Signing via QuickSign (QuestPDF generation, PAdES-BES signing, on-demand idempotent issuance, 24-hour refund lock & ConfirmReceipt, 2-month download retention via QuickSign API without storing PDFs on QuickBite).
+- docs/projects/quick-bite/quick-bite-order-electronic-bill-quicksign-design.md: Electronic Bill / Receipt Digital Signing via QuickSign, another project in the Quick ecosystem (QuestPDF generation, PAdES-BES signing, on-demand idempotent issuance, 24-hour refund lock & ConfirmReceipt, 2-month download retention via QuickSign API without storing PDFs on QuickBite).
 - docs/projects/quick-bite/quick-bite-endpoints_summary.md: Complete REST API Endpoints, Request/Response Payloads & Global Response Wrapper Reference across all QuickBite microservices.
 - docs/projects/quick-bite/quickbite-database-design.md: Full Database-per-Service Architecture & Indexing (MySQL, PostgreSQL PostGIS, GIN Indexes, JSONB, Redis).
-- docs/projects/quick-bite/quickbite-sso-integration-guide.md: SSO & Decentralized Edge Authentication (OpenIddict 7.2 RS256, JWKS endpoint, Axios Silent Refresh Mutex Queue, RBAC).
+- docs/projects/quick-bite/quickbite-sso-integration-guide.md: SSO & Decentralized Edge Authentication (OpenIddict RS256, JWKS endpoint, Axios Silent Refresh Mutex Queue, RBAC).
 - docs/projects/quick-bite/quick-bite-readme.md: Master QuickBite System Overview, Cold-Start <BootScreen /> with Anime.js & Fan-out Health Ping, Polyglot Microservices Topology.
 - docs/projects/quick-bite/quick-bite-document-be.md: Comprehensive Backend Architecture, API Contracts & Inter-service Communication.
-- docs/projects/quick-bite/quick-bite-document-fe.md: Frontend Architecture (Next.js 16 App Router SSR/RSC + React 19 / Vite 8).
+- docs/projects/quick-bite/quick-bite-document-fe.md: Frontend Architecture (Next.js App Router SSR/RSC + React / Vite).
 - docs/projects/quick-bite/quick-bite-admin-page-guide.md: POS Merchant & Admin Portal Guide.
 - docs/projects/quick-bite/quick-bite-user-page-guide.md: Customer Storefront & Food Ordering User Guide.
 - docs/projects/quick-bite/quickbite-event-constants.txt: Kafka topics, event payloads, and messaging schema constants.
