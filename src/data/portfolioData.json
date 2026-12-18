@@ -572,8 +572,8 @@
           "id": "qb-img-001",
           "src": "/assets/images/projects/quick-bite/qb-food-item.png",
           "caption": {
-            "vi": "Giao diện thêm món ăn vào giỏ hàng.",
-            "en": "Food item detail view with customization options."
+            "vi": "Giao diện chi tiết món ăn.",
+            "en": "Food item detail."
           }
         },
         {
@@ -586,6 +586,22 @@
         },
         {
           "id": "qb-img-003",
+          "src": "/assets/images/projects/quick-bite/qb-order-confirm.png",
+          "caption": {
+            "vi": "Giao diện xác nhận đặt hàng.",
+            "en": "Order confirm."
+          }
+        },
+        {
+          "id": "qb-img-004",
+          "src": "/assets/images/projects/quick-bite/qb-order-detail.png",
+          "caption": {
+            "vi": "Giao diện chi tiết đơn hàng.",
+            "en": "Order detail."
+          }
+        },
+        {
+          "id": "qb-img-005",
           "src": "/assets/images/projects/quick-bite/qb-mc-db.png",
           "caption": {
             "vi": "Giao diện dashboard của merchant",
@@ -593,7 +609,7 @@
           }
         },
         {
-          "id": "qb-img-004",
+          "id": "qb-img-006",
           "src": "/assets/images/projects/quick-bite/qb-fi-edt.png",
           "caption": {
             "vi": "Giao diện chỉnh sửa món ăn",
@@ -601,7 +617,7 @@
           }
         },
         {
-          "id": "qb-img-005",
+          "id": "qb-img-007",
           "src": "/assets/images/projects/quick-bite/qb-in.png",
           "caption": {
             "vi": "Giao diện quản lý tồn kho",
@@ -609,7 +625,7 @@
           }
         },
         {
-          "id": "qb-img-006",
+          "id": "qb-img-008",
           "src": "/assets/images/projects/quick-bite/qb-acc.png",
           "caption": {
             "vi": "Giao diện quản lý tài khoản",
