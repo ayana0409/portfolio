@@ -162,32 +162,61 @@ function normalizeMarkdownLinks(raw) {
 
 // Map common aliases or fuzzy paths to actual documentation files
 const DOC_ALIASES = {
-  "docs/projects/quickbite.md": "docs/projects/quick-bite-readme.md",
-  "docs/projects/quick-bite.md": "docs/projects/quick-bite-readme.md",
-  "docs/projects/quick-bite/payment.md": "docs/projects/quick-bite-payment-inventory-springboot-guide.md",
-  "docs/projects/quickbite-payment.md": "docs/projects/quick-bite-payment-inventory-springboot-guide.md",
-  "docs/projects/payment.md": "docs/projects/quick-bite-payment-inventory-springboot-guide.md",
-  "docs/projects/inventory.md": "docs/projects/quick-bite-payment-inventory-springboot-guide.md",
-  "docs/projects/database.md": "docs/projects/quickbite-database-design.md",
-  "docs/projects/sso.md": "docs/projects/quickbite-sso-integration-guide.md",
-  "docs/projects/shorter-link-backend.md": "docs/projects/shorter-link-be-readme.md",
-  "docs/projects/shorter-link-frontend.md": "docs/projects/shorter-link-fe-readme.md",
-  "docs/projects/shorter-link-websocket.md": "docs/projects/shorter-link-ws-readme.md",
-  "docs/projects/quicktest.md": "docs/projects/quick-test-readme.md",
-  "docs/projects/quick-test.md": "docs/projects/quick-test-readme.md",
-  "docs/projects/quicktest-readme.md": "docs/projects/quick-test-readme.md",
-  "docs/projects/quicktest-architecture.md": "docs/projects/quick-test-architecture.md",
-  "docs/projects/quick-test-architecture.md": "docs/projects/quick-test-architecture.md",
-  "docs/projects/quicktest-flows.md": "docs/projects/quick-test-system-flows.md",
-  "docs/projects/quick-test-system-flows.md": "docs/projects/quick-test-system-flows.md",
-  "docs/projects/quicktest-be.md": "docs/projects/quick-test-be-readme.md",
-  "docs/projects/quick-test-be.md": "docs/projects/quick-test-be-readme.md",
-  "docs/projects/quicktest-backend.md": "docs/projects/quick-test-be-readme.md",
-  "docs/projects/quick-test-backend.md": "docs/projects/quick-test-be-readme.md",
-  "docs/projects/quicktest-fe.md": "docs/projects/quick-test-fe-readme.md",
-  "docs/projects/quick-test-fe.md": "docs/projects/quick-test-fe-readme.md",
-  "docs/projects/quicktest-frontend.md": "docs/projects/quick-test-fe-readme.md",
-  "docs/projects/quick-test-frontend.md": "docs/projects/quick-test-fe-readme.md",
+  "docs/projects/quickbite.md": "docs/projects/quick-bite/quick-bite-readme.md",
+  "docs/projects/quick-bite.md": "docs/projects/quick-bite/quick-bite-readme.md",
+  "docs/projects/quick-bite/payment.md": "docs/projects/quick-bite/quick-bite-payment-inventory-springboot-guide.md",
+  "docs/projects/quickbite-payment.md": "docs/projects/quick-bite/quick-bite-payment-inventory-springboot-guide.md",
+  "docs/projects/payment.md": "docs/projects/quick-bite/quick-bite-payment-inventory-springboot-guide.md",
+  "docs/projects/inventory.md": "docs/projects/quick-bite/quick-bite-payment-inventory-springboot-guide.md",
+  "docs/projects/database.md": "docs/projects/quick-bite/quickbite-database-design.md",
+  "docs/projects/sso.md": "docs/projects/quick-bite/quickbite-sso-integration-guide.md",
+  "docs/projects/quick-bite/identity.md": "docs/projects/quick-bite/quick-bite-identity-order-abp-guide.md",
+  "docs/projects/quick-bite/order.md": "docs/projects/quick-bite/quick-bite-identity-order-abp-guide.md",
+  "docs/projects/quick-bite/endpoints.md": "docs/projects/quick-bite/quick-bite-endpoints_summary.md",
+  "docs/projects/quick-bite/quicksign.md": "docs/projects/quick-bite/quick-bite-order-electronic-bill-quicksign-design.md",
+  "docs/projects/quick-bite/electronic-bill.md": "docs/projects/quick-bite/quick-bite-order-electronic-bill-quicksign-design.md",
+  // Backward-compatible aliases for moved QuickBite docs
+  "docs/projects/quick-bite-admin-page-guide.md": "docs/projects/quick-bite/quick-bite-admin-page-guide.md",
+  "docs/projects/quick-bite-catalog-notification-gateway-nestjs-guide.md": "docs/projects/quick-bite/quick-bite-catalog-notification-gateway-nestjs-guide.md",
+  "docs/projects/quick-bite-document-be.md": "docs/projects/quick-bite/quick-bite-document-be.md",
+  "docs/projects/quick-bite-document-fe.md": "docs/projects/quick-bite/quick-bite-document-fe.md",
+  "docs/projects/quick-bite-payment-inventory-springboot-guide.md": "docs/projects/quick-bite/quick-bite-payment-inventory-springboot-guide.md",
+  "docs/projects/quick-bite-readme.md": "docs/projects/quick-bite/quick-bite-readme.md",
+  "docs/projects/quick-bite-user-page-guide.md": "docs/projects/quick-bite/quick-bite-user-page-guide.md",
+  "docs/projects/quickbite-database-design.md": "docs/projects/quick-bite/quickbite-database-design.md",
+  "docs/projects/quickbite-event-constants.txt": "docs/projects/quick-bite/quickbite-event-constants.txt",
+  "docs/projects/quickbite-sso-integration-guide.md": "docs/projects/quick-bite/quickbite-sso-integration-guide.md",
+  "docs/projects/shorter-link-backend.md": "docs/projects/shorter-link/shorter-link-be-readme.md",
+  "docs/projects/shorter-link-frontend.md": "docs/projects/shorter-link/shorter-link-fe-readme.md",
+  "docs/projects/shorter-link-websocket.md": "docs/projects/shorter-link/shorter-link-ws-readme.md",
+  // Backward-compatible aliases for moved Shorter Link docs
+  "docs/projects/shorter-link-be-readme.md": "docs/projects/shorter-link/shorter-link-be-readme.md",
+  "docs/projects/shorter-link-fe-readme.md": "docs/projects/shorter-link/shorter-link-fe-readme.md",
+  "docs/projects/shorter-link-ws-readme.md": "docs/projects/shorter-link/shorter-link-ws-readme.md",
+  "docs/projects/shorter-link-readme.md": "docs/projects/shorter-link/shorter-link-readme.md",
+  "docs/projects/shorter-link.md": "docs/projects/shorter-link/shorter-link.md",
+  "docs/projects/quicktest.md": "docs/projects/quick-test/quick-test-readme.md",
+  "docs/projects/quick-test.md": "docs/projects/quick-test/quick-test-readme.md",
+  "docs/projects/quicktest-readme.md": "docs/projects/quick-test/quick-test-readme.md",
+  "docs/projects/quicktest-architecture.md": "docs/projects/quick-test/quick-test-architecture.md",
+  "docs/projects/quick-test-architecture.md": "docs/projects/quick-test/quick-test-architecture.md",
+  "docs/projects/quicktest-flows.md": "docs/projects/quick-test/quick-test-system-flows.md",
+  "docs/projects/quick-test-system-flows.md": "docs/projects/quick-test/quick-test-system-flows.md",
+  "docs/projects/quicktest-be.md": "docs/projects/quick-test/quick-test-be-readme.md",
+  "docs/projects/quick-test-be.md": "docs/projects/quick-test/quick-test-be-readme.md",
+  "docs/projects/quicktest-backend.md": "docs/projects/quick-test/quick-test-be-readme.md",
+  "docs/projects/quick-test-backend.md": "docs/projects/quick-test/quick-test-be-readme.md",
+  "docs/projects/quicktest-fe.md": "docs/projects/quick-test/quick-test-fe-readme.md",
+  "docs/projects/quick-test-fe.md": "docs/projects/quick-test/quick-test-fe-readme.md",
+  "docs/projects/quicktest-frontend.md": "docs/projects/quick-test/quick-test-fe-readme.md",
+  "docs/projects/quick-test-frontend.md": "docs/projects/quick-test/quick-test-fe-readme.md",
+  // Backward-compatible aliases for moved QuickTest docs & new proctoring doc
+  "docs/projects/quick-test-readme.md": "docs/projects/quick-test/quick-test-readme.md",
+  "docs/projects/quick-test-be-readme.md": "docs/projects/quick-test/quick-test-be-readme.md",
+  "docs/projects/quick-test-fe-readme.md": "docs/projects/quick-test/quick-test-fe-readme.md",
+  "docs/projects/quick-test/proctoring.md": "docs/projects/quick-test/quick-test-proctoring-realtime-rearchitecture.md",
+  "docs/projects/quick-test-proctoring.md": "docs/projects/quick-test/quick-test-proctoring-realtime-rearchitecture.md",
+  "docs/projects/quicktest-proctoring.md": "docs/projects/quick-test/quick-test-proctoring-realtime-rearchitecture.md",
 };
 
 /**
@@ -325,26 +354,30 @@ function buildSystemInstruction(data) {
 [AVAILABLE TECHNICAL REPOSITORY DOCUMENTS & TOOL USE]
 You have access to a tool named 'fetchRepositoryDocument' that can read full technical documentation files from the repository.
 Available documents in repository:
-- docs/projects/quick-bite-payment-inventory-springboot-guide.md: Payment & Inventory Services in Java 21 / Spring Boot 3.3 (Hexagonal Architecture, Outbox/Inbox ledger, Saga Kafka events, Mock Payment Gateway Sandbox, Stock Reservation & Optimistic Locking).
-- docs/projects/quick-bite-catalog-notification-gateway-nestjs-guide.md: NestJS 11 Catalog, Notification & Edge Gateway (PostGIS geospatial queries, 2-Layer Redis Cache, Request Coalescing, Socket.IO real-time).
-- docs/projects/quickbite-database-design.md: Full Database-per-Service Architecture & Indexing (MySQL, PostgreSQL PostGIS, GIN Indexes, JSONB, Redis).
-- docs/projects/quickbite-sso-integration-guide.md: SSO & Decentralized Edge Authentication (OpenIddict 7.2 RS256, JWKS endpoint, Axios Silent Refresh Mutex Queue, RBAC).
-- docs/projects/quick-bite-readme.md: Master QuickBite System Overview, Cold-Start <BootScreen /> with Anime.js & Fan-out Health Ping, Polyglot Microservices Topology.
-- docs/projects/quick-bite-document-be.md: Comprehensive Backend Architecture, API Contracts & Inter-service Communication.
-- docs/projects/quick-bite-document-fe.md: Frontend Architecture (Next.js 16 App Router SSR/RSC + React 19 / Vite 8).
-- docs/projects/quick-bite-admin-page-guide.md: POS Merchant & Admin Portal Guide.
-- docs/projects/quick-bite-user-page-guide.md: Customer Storefront & Food Ordering User Guide.
-- docs/projects/quickbite-event-constants.txt: Kafka topics, event payloads, and messaging schema constants.
-- docs/projects/shorter-link-be-readme.md: Shorter Link Backend REST API (NestJS Modular Monolith, JWT refresh token rotation with Redis & HttpOnly Cookie, RBAC 3-level, dynamic DB config, audit log, rate limiting).
-- docs/projects/shorter-link-fe-readme.md: Shorter Link Frontend SPA (React 19, Redux Toolkit, Tailwind CSS, multi-tab auth sync via BroadcastChannel).
-- docs/projects/shorter-link-ws-readme.md: Shorter Link WebSocket Service (NestJS + Socket.IO real-time notification gateway, room & user broadcasting).
-- docs/projects/shorter-link-readme.md: Shorter Link Architecture & Feature Overview.
-- docs/projects/shorter-link.md: Short Link Management System Technical Specification (Redis Cache-Aside, Mongo indexing, Token rotation).
-- docs/projects/quick-test-readme.md: QuickTest Enterprise AI Online Examination Platform (Spring Boot 3.4.3, Java 21, Next.js 16, Google Gemini Rotation Pool, real-time proctoring telemetry via WebSocket STOMP, server-sync countdown timer, guest access, AI quiz generator from PDF/DOCX, rubric essay grading).
-- docs/projects/quick-test-be-readme.md: QuickTest Backend Engine Architecture & REST API Guide (Spring Boot 3.4.3, Java 21 LTS, Package-by-Feature Modular Monolith, PostgreSQL FTS, Redis Hash Auto-Save buffer & Sliding Window RPM/TPM, RabbitMQ async cloning, Gemini Rotation Pool, AI Rubric Essay Grading, STOMP Telemetry).
-- docs/projects/quick-test-fe-readme.md: QuickTest Frontend Client Architecture & Portals (Next.js 16 App Router, TypeScript, Tailwind CSS v4, Zustand, Axios, STOMP WebSocket, Guest Mode, Fullscreen lock, AI Quiz Generator Modal, Teacher AI Tasks Bento Grid).
-- docs/projects/quick-test-architecture.md: QuickTest Comprehensive Technical Architecture (Package-by-Feature, PostgreSQL 16 schema, Redis 7 sliding window RPM/TPM live metrics, distributed locks, Adaptive Multi-Pass & Rotation Continuation token mitigation).
-- docs/projects/quick-test-system-flows.md: QuickTest System Flows & Telemetry Sequence Diagrams (proctoring violation loops, guest exam sessions, AI background task worker lifecycle).
+- docs/projects/quick-bite/quick-bite-payment-inventory-springboot-guide.md: Payment & Inventory Services in Java 21 / Spring Boot 3.3 (Hexagonal Architecture, Outbox/Inbox ledger, Saga Kafka events, Mock Payment Gateway Sandbox, Stock Reservation & Optimistic Locking).
+- docs/projects/quick-bite/quick-bite-catalog-notification-gateway-nestjs-guide.md: NestJS 11 Catalog, Notification & Edge Gateway (PostGIS geospatial queries, 2-Layer Redis Cache, Request Coalescing, Socket.IO real-time).
+- docs/projects/quick-bite/quick-bite-identity-order-abp-guide.md: Identity & Order Services in .NET / ABP Framework (DDD Layered Architecture, OpenIddict OIDC/JWKS on PostgreSQL, Order Service on MySQL, MassTransit Kafka Saga Orchestration & State Machine, Outbox/Inbox Pattern).
+- docs/projects/quick-bite/quick-bite-order-electronic-bill-quicksign-design.md: Electronic Bill / Receipt Digital Signing via QuickSign (QuestPDF generation, PAdES-BES signing, on-demand idempotent issuance, 24-hour refund lock & ConfirmReceipt, 2-month download retention via QuickSign API without storing PDFs on QuickBite).
+- docs/projects/quick-bite/quick-bite-endpoints_summary.md: Complete REST API Endpoints, Request/Response Payloads & Global Response Wrapper Reference across all QuickBite microservices.
+- docs/projects/quick-bite/quickbite-database-design.md: Full Database-per-Service Architecture & Indexing (MySQL, PostgreSQL PostGIS, GIN Indexes, JSONB, Redis).
+- docs/projects/quick-bite/quickbite-sso-integration-guide.md: SSO & Decentralized Edge Authentication (OpenIddict 7.2 RS256, JWKS endpoint, Axios Silent Refresh Mutex Queue, RBAC).
+- docs/projects/quick-bite/quick-bite-readme.md: Master QuickBite System Overview, Cold-Start <BootScreen /> with Anime.js & Fan-out Health Ping, Polyglot Microservices Topology.
+- docs/projects/quick-bite/quick-bite-document-be.md: Comprehensive Backend Architecture, API Contracts & Inter-service Communication.
+- docs/projects/quick-bite/quick-bite-document-fe.md: Frontend Architecture (Next.js 16 App Router SSR/RSC + React 19 / Vite 8).
+- docs/projects/quick-bite/quick-bite-admin-page-guide.md: POS Merchant & Admin Portal Guide.
+- docs/projects/quick-bite/quick-bite-user-page-guide.md: Customer Storefront & Food Ordering User Guide.
+- docs/projects/quick-bite/quickbite-event-constants.txt: Kafka topics, event payloads, and messaging schema constants.
+- docs/projects/shorter-link/shorter-link-be-readme.md: Shorter Link Backend REST API (NestJS Modular Monolith, JWT refresh token rotation with Redis & HttpOnly Cookie, RBAC 3-level, dynamic DB config, audit log, rate limiting).
+- docs/projects/shorter-link/shorter-link-fe-readme.md: Shorter Link Frontend SPA (React 19, Redux Toolkit, Tailwind CSS, multi-tab auth sync via BroadcastChannel).
+- docs/projects/shorter-link/shorter-link-ws-readme.md: Shorter Link WebSocket Service (NestJS + Socket.IO real-time notification gateway, room & user broadcasting).
+- docs/projects/shorter-link/shorter-link-readme.md: Shorter Link Architecture & Feature Overview.
+- docs/projects/shorter-link/shorter-link.md: Short Link Management System Technical Specification (Redis Cache-Aside, Mongo indexing, Token rotation).
+- docs/projects/quick-test/quick-test-readme.md: QuickTest Enterprise AI Online Examination Platform (Spring Boot 3.4.3, Java 21, Next.js 16, Google Gemini Rotation Pool, real-time proctoring telemetry via WebSocket STOMP, server-sync countdown timer, guest access, AI quiz generator from PDF/DOCX, rubric essay grading).
+- docs/projects/quick-test/quick-test-be-readme.md: QuickTest Backend Engine Architecture & REST API Guide (Spring Boot 3.4.3, Java 21 LTS, Package-by-Feature Modular Monolith, PostgreSQL FTS, Redis Hash Auto-Save buffer & Sliding Window RPM/TPM, RabbitMQ async cloning, Gemini Rotation Pool, AI Rubric Essay Grading, STOMP Telemetry).
+- docs/projects/quick-test/quick-test-fe-readme.md: QuickTest Frontend Client Architecture & Portals (Next.js 16 App Router, TypeScript, Tailwind CSS v4, Zustand, Axios, STOMP WebSocket, Guest Mode, Fullscreen lock, AI Quiz Generator Modal, Teacher AI Tasks Bento Grid).
+- docs/projects/quick-test/quick-test-architecture.md: QuickTest Comprehensive Technical Architecture (Package-by-Feature, PostgreSQL 16 schema, Redis 7 sliding window RPM/TPM live metrics, distributed locks, Adaptive Multi-Pass & Rotation Continuation token mitigation).
+- docs/projects/quick-test/quick-test-system-flows.md: QuickTest System Flows & Telemetry Sequence Diagrams (proctoring violation loops, guest exam sessions, AI background task worker lifecycle).
+- docs/projects/quick-test/quick-test-proctoring-realtime-rearchitecture.md: QuickTest Proctoring & Submission Re-Architecture (Zero DB writes during exams via Redis in-memory violation buffer, Batch Persistence via RabbitMQ worker on submission, Go-based QuickNotify as primary WebSocket engine with automatic Spring STOMP Dual-WS fallback, HikariCP connection pool exhaustion mitigation).
 - Portfolio_Architecture_Spec.md: Master Architecture Specification for this Portfolio, Edge AI Assistant, and CI/CD.
 
 RULE FOR TOOL USE:
@@ -475,7 +508,7 @@ const GEMINI_TOOLS = [
             docPath: {
               type: "string",
               description:
-                "Relative file path of the technical document in the repository (e.g., 'docs/projects/quick-test-readme.md', 'docs/projects/shorter-link.md', 'docs/projects/quickbite.md', 'Portfolio_Architecture_Spec.md').",
+                "Relative file path of the technical document in the repository (e.g., 'docs/projects/quick-test/quick-test-readme.md', 'docs/projects/shorter-link/shorter-link.md', 'docs/projects/quick-bite/quick-bite-readme.md', 'Portfolio_Architecture_Spec.md').",
             },
           },
           required: ["docPath"],

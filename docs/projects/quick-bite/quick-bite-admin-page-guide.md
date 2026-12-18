@@ -1,9 +1,9 @@
-# 🖥️ Hướng dẫn Triển khai Admin & Merchant Portal (React 19 / Vite 8 / TanStack Query 5)
+# 🖥️ Hướng dẫn Triển khai Admin & Merchant Portal (React / Vite / TanStack Query)
 
 > Tài liệu kỹ thuật chuẩn xác **100% theo mã nguồn thực tế** của ứng dụng quản trị vận hành đa năng trong hệ sinh thái QuickBite:
-> - **Framework & Tools:** `React 19.2.8`, `Vite 8.2.0`, `TypeScript 6.0`, `Tailwind CSS v4`
-> - **State & Data Fetching:** `TanStack Query 5.101.4` (React Query), `Zustand 5.0`, `Axios 1.19.0`
-> - **Routing & Visualization:** `React Router DOM 7.18.2`, `Recharts 3.10.1`, `Leaflet 1.9`, `Anime.js 4.5`
+> - **Framework & Tools:** `React`, `Vite`, `TypeScript`, `Tailwind CSS`
+> - **State & Data Fetching:** `TanStack Query` (React Query), `Zustand`, `Axios`
+> - **Routing & Visualization:** `React Router DOM`, `Recharts`, `Leaflet`, `Anime.js`
 > - **Giao tiếp Backend:** 100% thông qua **API Gateway BFF (Port 3001)**.
 
 ---
@@ -51,20 +51,20 @@
 
 ## 2. Tech Stack & Thư viện Cốt lõi
 
-| Thành phần | Công nghệ / Thư viện | Phiên bản | Vai trò kỹ thuật |
-| :--- | :--- | :--- | :--- |
-| **Core UI** | React | `^19.2.8` | UI Library hiệu năng cao, React 19 Actions |
-| **Build Tool** | Vite | `^8.2.0` | Bundler tốc độ cao, HMR tức thì |
-| **Styling** | Tailwind CSS | `^4.3.3` | Tiện ích CSS hiện đại (`@tailwindcss/vite`) |
-| **Icons** | Lucide React | `^1.31.0` | Bộ icon SVG tối giản, đồng bộ |
-| **Routing** | React Router DOM | `^7.18.2` | Định tuyến client-side, Route Guards |
-| **Server State** | TanStack Query (React Query) | `^5.101.4` | Caching, deduplication, optimistic updates |
-| **Client State** | Zustand | `^5.0.14` | Global Store cho Auth (`authStore`) và Toast (`toastStore`) |
-| **HTTP Client** | Axios | `^1.19.0` | Interceptor tự động gắn Bearer Token & hàng đợi Silent Refresh |
-| **Charts** | Recharts | `^3.10.1` | Biểu đồ doanh thu, số lượng đơn hàng, thị phần danh mục |
-| **Validation** | React Hook Form + Zod | `7.85` / `4.4` | Validate form thêm món, đăng ký nhà hàng, cập nhật hồ sơ |
-| **Map & GPS** | Leaflet + React Leaflet | `1.9.4` | Định vị tọa độ nhà hàng và bản đồ giao hàng |
-| **Animation** | Anime.js | `^4.5.0` | Hiệu ứng đồ thị topology trên màn hình `<BootScreen />` |
+| Thành phần | Công nghệ / Thư viện | Vai trò kỹ thuật |
+| :--- | :--- | :--- |
+| **Core UI** | React | UI Library hiệu năng cao, React Actions |
+| **Build Tool** | Vite | Bundler tốc độ cao, HMR tức thì |
+| **Styling** | Tailwind CSS | Tiện ích CSS hiện đại (`@tailwindcss/vite`) |
+| **Icons** | Lucide React | Bộ icon SVG tối giản, đồng bộ |
+| **Routing** | React Router DOM | Định tuyến client-side, Route Guards |
+| **Server State** | TanStack Query (React Query) | Caching, deduplication, optimistic updates |
+| **Client State** | Zustand | Global Store cho Auth (`authStore`) và Toast (`toastStore`) |
+| **HTTP Client** | Axios | Interceptor tự động gắn Bearer Token & hàng đợi Silent Refresh |
+| **Charts** | Recharts | Biểu đồ doanh thu, số lượng đơn hàng, thị phần danh mục |
+| **Validation** | React Hook Form + Zod | Validate form thêm món, đăng ký nhà hàng, cập nhật hồ sơ |
+| **Map & GPS** | Leaflet + React Leaflet | Định vị tọa độ nhà hàng và bản đồ giao hàng |
+| **Animation** | Anime.js | Hiệu ứng đồ thị topology trên màn hình `<BootScreen />` |
 
 ---
 
@@ -78,25 +78,29 @@ src/quick-bite-admin-portal/src/
 │   ├── admin/                    # Components riêng cho Admin (Modals duyệt đơn, bảng users)
 │   ├── merchant/                 # Components riêng cho Merchant (Menu item cards, Variant modal)
 │   ├── dashboard/                # Metric cards, Chart containers, KPI stats
-│   └── common/                   # ToastContainer, Modal, LoadingSpinner, Pagination
+│   └── common/                   # ToastContainer, Modal, LoadingSpinner, Pagination, OrderElectronicBillCard
+├── constants/                    # Hằng số cấu hình UI & trạng thái
 ├── guards/
 │   ├── AuthGuard.tsx             # Kiểm tra đăng nhập và đối soát Role (Admin / Merchant)
 │   └── RestaurantGuard.tsx       # Bắt buộc Merchant phải có hồ sơ quán (nếu chưa có -> /merchant/setup)
+├── hooks/                        # Custom React hooks
 ├── layouts/
 │   ├── AdminLayout.tsx           # Khung Admin (Sidebar quản trị, Header, Notification bell)
 │   ├── MerchantLayout.tsx        # Khung Merchant (Sidebar POS, Restaurant switcher, Header)
 │   └── AuthLayout.tsx            # Khung Login / Register
 ├── pages/
 │   ├── auth/
-│   │   ├── LoginPage.tsx         # Đăng nhập bằng tài khoản hoặc Google OAuth
-│   │   └── RegisterPage.tsx      # Đăng ký tài khoản Merchant
+│   │   └── LoginPage.tsx         # Đăng nhập bằng tài khoản hoặc Google OAuth
 │   ├── admin/
 │   │   ├── DashboardPage.tsx     # Thống kê toàn sàn, biểu đồ doanh thu hệ thống
 │   │   ├── RestaurantsPage.tsx   # Danh sách và duyệt trạng thái nhà hàng
 │   │   ├── UsersPage.tsx         # Quản lý tài khoản, gán quyền Role
 │   │   ├── OrdersPage.tsx        # Giám sát đơn hàng toàn sàn
+│   │   ├── orders/               # OrderDetailDrawer, ForceCancelModal, OrderFilters
 │   │   ├── CategoryModerationPage.tsx # Kiểm duyệt danh mục món
-│   │   └── RequestsPage.tsx      # Duyệt yêu cầu đăng ký mở quán của đối tác
+│   │   ├── RequestsPage.tsx      # Duyệt yêu cầu đăng ký mở quán của đối tác
+│   │   ├── AdvancedReports.tsx   # Báo cáo phân tích tài chính & vận hành
+│   │   └── SystemConfig.tsx      # Cấu hình hệ thống động (MongoDB / Redis)
 │   ├── merchant/
 │   │   ├── DashboardPage.tsx     # Bảng điều khiển POS nhận đơn tức thì
 │   │   ├── CreateRestaurantPage.tsx # Form tạo hồ sơ nhà hàng lần đầu
@@ -120,7 +124,8 @@ src/quick-bite-admin-portal/src/
 ├── stores/
 │   ├── authStore.ts              # Zustand Store lưu User, Access Token, Refresh Token (Persist LocalStorage)
 │   └── toastStore.ts             # Zustand Store quản lý thông báo Toast nổi
-└── types/                        # TypeScript Interfaces & Enums toàn hệ thống
+├── types/                        # TypeScript Interfaces & Enums toàn hệ thống
+└── utils/                        # Tiện ích định dạng & helper dùng chung
 ```
 
 ---
@@ -186,18 +191,23 @@ Nhằm xử lý bài toán **Cold-Start (ngủ đông)** khi backend deploy trê
 
 ### 6.1. Dành cho Quản trị viên (Admin)
 1. **Analytics Dashboard (`/admin/dashboard`):** Tổng doanh thu toàn sàn, số đơn thành công, biểu đồ xu hướng doanh thu theo tuần/tháng bằng **Recharts**.
-2. **Quản lý Nhà hàng (`/admin/restaurants`):** Bật/tắt trạng thái hoạt động (`ACTIVE`, `CLOSED`, `SUSPENDED`), tìm kiếm theo tên hoặc chủ quán.
+2. **Quản lý Nhà hàng (`/admin/restaurants`):**
+   * Hiển thị tên và email chủ sở hữu thật (được ánh xạ từ `GET /api/admin/users`), tự động gắn nhãn cảnh báo *"Chủ tài khoản đã bị xóa"* đối với nhà hàng mồ côi chủ.
+   * Modal Tạo mới / Chỉnh sửa (`RestaurantModal`) tích hợp **Searchable Merchant Combobox** (tìm kiếm theo tên, email, username), chỉ lọc các tài khoản có role `Merchant`, đang hoạt động (`isActive = true`) và chưa sở hữu quán nào.
+   * Hỗ trợ chuyển chủ sở hữu và thực thi ràng buộc **1 Merchant chỉ sở hữu tối đa 1 nhà hàng** ở cả Frontend, API Gateway BFF (`POST/PATCH /api/admin/restaurants`) và Catalog Service; nếu tài khoản chủ cũ đã bị xóa, Admin vẫn có thể để trống ô chủ sở hữu để chỉnh sửa tên/địa chỉ/trạng thái mà không bị chặn.
+   * Chỉnh sửa địa chỉ theo đúng cấu trúc `AddressDto` (`line1`, `ward`, `district`, `city`, giữ nguyên tọa độ `geo` cũ) và bật/tắt trạng thái kinh doanh 2 chiều (`open` ↔ `closed`).
 3. **Trung tâm Xét duyệt Đối tác (`/admin/requests`):** Xem hồ sơ đăng ký mở quán của đối tác. Khi nhấn **Approve**, API Gateway gọi Catalog Service thực thi ACID transaction tạo mới nhà hàng.
 4. **Quản lý Người dùng (`/admin/users`):** Danh sách người dùng, phân vai trò (Admin / Merchant / Customer), khóa tài khoản vi phạm.
 5. **Kiểm duyệt Danh mục (`/admin/categories`):** Quản lý cây danh mục món ăn chuẩn toàn hệ thống.
 6. **Báo cáo Chuyên sâu (`/admin/reports` - Advanced Reports):** Phân tích tài chính & vận hành với biểu đồ cột kết hợp (`Recharts`), bộ lọc ngày (`startDate`, `endDate`), bộ lọc trạng thái (`status`), bảng dữ liệu chi tiết có phân trang `page`/`limit`, được tăng tốc bằng **Global Redis Caching** và **Request Coalescing** trên API Gateway.
 7. **Cấu hình Hệ thống (`/admin/settings` - System Config):** Giao diện quản trị tập trung các biến môi trường động (`GET_CACHE_TTL`, `RATE_LIMIT_TTL`, `RATE_LIMIT_MAX`, Microservice URLs) với cơ chế đồng bộ tức thì MongoDB ➔ Redis.
+8. **Quản lý Đơn hàng & Hóa đơn điện tử (`/admin/orders`):** Theo dõi chi tiết đơn hàng (`OrderDetailDrawer`), tích hợp `OrderElectronicBillCard` cho phép xuất và tải lại hóa đơn điện tử PDF, đồng bộ trạng thái khóa hoàn tiền sau 24 giờ hoặc sau khi khách xác nhận nhận hàng.
 
 ### 6.2. Dành cho Đối tác Nhà hàng (Merchant)
 1. **Merchant POS Dashboard (`/merchant/dashboard`):** Triage đơn hàng theo thời gian thực (Đơn mới, Đang nấu, Đang giao).
 2. **Thiết kế Thực đơn (`/merchant/menu`):** Tạo món ăn, cấu hình nhiều kích cỡ (Variants), thêm danh sách Topping kèm giá phụ thu, tải ảnh món ăn.
 3. **Quản trị Kho hàng (`/merchant/inventory`):** Hiển thị rõ 3 chỉ số tồn: `Tổng tồn vật lý (Quantity)`, `Số lượng đang giữ chỗ (Reserved)`, `Tồn khả dụng (Available)`. Cho phép nhập hàng tức thì.
-4. **Xử lý Đơn hàng Live (`/merchant/orders`):** Cập nhật trạng thái đơn qua từng bước: `Pending ➔ Preparing ➔ Delivering ➔ Completed`.
+4. **Xử lý Đơn hàng Live (`/merchant/orders`):** Cập nhật trạng thái đơn qua từng bước: `Pending ➔ Preparing ➔ Delivering ➔ Completed`; xem chi tiết qua `OrderDetailModal` có tích hợp `OrderElectronicBillCard` để xuất và tải lại hóa đơn điện tử PDF cho đơn đủ điều kiện.
 5. **Báo cáo Doanh thu (`/merchant/revenue`):** Biểu đồ doanh thu thực nhận, số lượng đơn, giá trị trung bình mỗi đơn (AOV).
 6. **Đánh giá Khách hàng (`/merchant/reviews`):** Xem số sao đánh giá từng món và phản hồi khách hàng.
 
@@ -209,30 +219,31 @@ Nhằm xử lý bài toán **Cold-Start (ngủ đông)** khi backend deploy trê
 {
   "name": "quick-bite-admin-portal",
   "private": true,
-  "version": "0.0.0",
+  "version": "latest",
   "type": "module",
   "dependencies": {
-    "@hookform/resolvers": "^5.7.1",
-    "@tanstack/react-query": "^5.101.4",
-    "@types/leaflet": "^1.9.22",
-    "animejs": "^4.5.0",
-    "axios": "^1.19.0",
-    "leaflet": "^1.9.4",
-    "lucide-react": "^1.31.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "react-hook-form": "^7.85.0",
-    "react-router-dom": "^7.18.2",
-    "recharts": "^3.10.1",
-    "zod": "^4.4.3",
-    "zustand": "^5.0.14"
+    "@hookform/resolvers": "latest",
+    "@react-oauth/google": "latest",
+    "@tanstack/react-query": "latest",
+    "@types/leaflet": "latest",
+    "animejs": "latest",
+    "axios": "latest",
+    "leaflet": "latest",
+    "lucide-react": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-hook-form": "latest",
+    "react-router-dom": "latest",
+    "recharts": "latest",
+    "zod": "latest",
+    "zustand": "latest"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
-    "@vitejs/plugin-react": "^6.0.4",
-    "tailwindcss": "^4.3.3",
-    "typescript": "~6.0.2",
-    "vite": "^8.2.0"
+    "@tailwindcss/vite": "latest",
+    "@vitejs/plugin-react": "latest",
+    "tailwindcss": "latest",
+    "typescript": "latest",
+    "vite": "latest"
   }
 }
 ```
