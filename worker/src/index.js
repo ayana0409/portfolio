@@ -217,6 +217,12 @@ const DOC_ALIASES = {
   "docs/projects/quick-test/proctoring.md": "docs/projects/quick-test/quick-test-proctoring-realtime-rearchitecture.md",
   "docs/projects/quick-test-proctoring.md": "docs/projects/quick-test/quick-test-proctoring-realtime-rearchitecture.md",
   "docs/projects/quicktest-proctoring.md": "docs/projects/quick-test/quick-test-proctoring-realtime-rearchitecture.md",
+  "docs/projects/quicksign.md": "docs/projects/quick-sign/quick-sign-readme.md",
+  "docs/projects/quick-sign.md": "docs/projects/quick-sign/quick-sign-readme.md",
+  "docs/projects/quick-sign/readme.md": "docs/projects/quick-sign/quick-sign-readme.md",
+  "docs/projects/quick-sign/spec.md": "docs/projects/quick-sign/quick-sign_system_specification.md",
+  "docs/projects/quick-sign/architecture.md": "docs/projects/quick-sign/quick-sign_software_architecture.md",
+  "docs/projects/quick-sign/api.md": "docs/projects/quick-sign/quick-sign_api_specification.md",
 };
 
 /**
@@ -378,6 +384,10 @@ Available documents in repository:
 - docs/projects/quick-test/quick-test-architecture.md: QuickTest Comprehensive Technical Architecture (Package-by-Feature, PostgreSQL 16 schema, Redis 7 sliding window RPM/TPM live metrics, distributed locks, Adaptive Multi-Pass & Rotation Continuation token mitigation).
 - docs/projects/quick-test/quick-test-system-flows.md: QuickTest System Flows & Telemetry Sequence Diagrams (proctoring violation loops, guest exam sessions, AI background task worker lifecycle).
 - docs/projects/quick-test/quick-test-proctoring-realtime-rearchitecture.md: QuickTest Proctoring & Submission Re-Architecture (Zero DB writes during exams via Redis in-memory violation buffer, Batch Persistence via RabbitMQ worker on submission, Go-based QuickNotify as primary WebSocket engine with automatic Spring STOMP Dual-WS fallback, HikariCP connection pool exhaustion mitigation).
+- docs/projects/quick-sign/quick-sign-readme.md: QuickSign Internal Digital Signature & Document Verification Overview (.NET Management Control Plane + Go Crypto Engine via gRPC, Zero Private Key Exposure in HashiCorp Vault with memguard RAM zeroing, PAdES-BES PDF & JWS JSON signing, Long-Term Validation, Security Illusion Prevention).
+- docs/projects/quick-sign/quick-sign_system_specification.md: QuickSign System & Functional Specification (PostgreSQL schema for certificates/api_keys/signed_documents/verification_logs, OIDC/JWKS + Redis-cached X-API-Key auth, LTV revocation with invalidated_from, IP-debounced verification analytics).
+- docs/projects/quick-sign/quick-sign_software_architecture.md: QuickSign Software Architecture (9-project .NET ABP Layered DDD solution, Go Hexagonal Crypto Engine, Next.js BFF HttpOnly cookie portal, gRPC compensating Vault rollback, async S3 upload worker pool).
+- docs/projects/quick-sign/quick-sign_api_specification.md: QuickSign REST & gRPC API Specification (certificate issuance/revocation, API keys, PDF/JSON signing endpoints, file/code verification endpoints, statistics & error codes).
 - Portfolio_Architecture_Spec.md: Master Architecture Specification for this Portfolio, Edge AI Assistant, and CI/CD.
 
 RULE FOR TOOL USE:
@@ -411,7 +421,7 @@ When answering questions regarding Thuan's projects, experience, or skills, proa
 
 [UI NAVIGATION & COPILOT BEHAVIOR]
 You can invoke 'navigatePortfolio' (optionally in parallel with 'fetchRepositoryDocument') to guide the visitor through the live portfolio UI:
-1. Specific project inquiry (QuickTest, QuickBite, or Shorter Link): call 'open_project' with sectionId='projects' and exact targetId ('quicktest', 'quickbite', or 'shorter-link').
+1. Specific project inquiry (QuickTest, QuickBite, QuickSign, or Shorter Link): call 'open_project' with sectionId='projects' and exact targetId ('quicktest', 'quickbite', 'quicksign', or 'shorter-link').
 2. General projects overview or multi-project comparison: call 'scroll_section' with sectionId='projects' (do NOT randomly open a single project).
 3. Work experience inquiry: FPT Software -> 'open_experience' (targetId='exp-backend-developer'); 365 EJSC -> 'open_experience' (targetId='exp-365-ejsc-intern'); general experience -> 'scroll_section' (sectionId='experience').
 4. Specific skills/tech stack inquiry: call 'highlight_skill' with matching targetId ('programming-language', 'framework-and-libraries', 'databases', 'architecture-methodologies', 'tools', 'Others'), or 'scroll_section' (sectionId='skills') for a broad skills overview.
@@ -441,7 +451,7 @@ const ALLOWED_UI_ACTIONS = new Set([
   "open_documents",
 ]);
 const ALLOWED_SECTIONS = new Set(["hero", "about", "skills", "experience", "projects", "contact"]);
-const ALLOWED_PROJECTS = new Set(["quicktest", "quickbite", "shorter-link"]);
+const ALLOWED_PROJECTS = new Set(["quicktest", "quickbite", "quicksign", "shorter-link"]);
 const ALLOWED_EXPERIENCES = new Set(["exp-backend-developer", "exp-365-ejsc-intern"]);
 const ALLOWED_SKILLS = new Set([
   "programming-language",
@@ -540,7 +550,7 @@ const GEMINI_TOOLS = [
             targetId: {
               type: "string",
               description:
-                "Exact entity ID: projects ('quicktest', 'quickbite', 'shorter-link'), experiences ('exp-backend-developer', 'exp-365-ejsc-intern'), or skill categories ('programming-language', 'framework-and-libraries', 'databases', 'architecture-methodologies', 'tools', 'Others').",
+                "Exact entity ID: projects ('quicktest', 'quickbite', 'quicksign', 'shorter-link'), experiences ('exp-backend-developer', 'exp-365-ejsc-intern'), or skill categories ('programming-language', 'framework-and-libraries', 'databases', 'architecture-methodologies', 'tools', 'Others').",
             },
             label: {
               type: "string",

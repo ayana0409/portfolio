@@ -660,22 +660,127 @@
         }
       ],
       "technicalSpec": {
-        "architecture": "Polyglot Microservices theo Domain-Driven Design (DDD) và Event-Driven Architecture (EDA) qua Apache Kafka. Phân bổ theo thế mạnh domain: .NET 10 (ABP Framework) cho Identity và Order Service (MassTransit Saga State Machine); Spring Boot 3.3 (Hexagonal Ports & Adapters) cho Payment và Inventory Service; NestJS 11 cho Catalog Service và API Gateway BFF; Frontend phân tách thành Next.js 16 (App Router, SSR/RSC tối ưu SEO cho Storefront khách hàng) và React 19 / Vite 8 (SPA hiệu năng cao cho POS Merchant & Admin Portal).",
-        "cachingStrategy": "Đường ống 2 tầng (2-Layer Pipeline) tại Edge API Gateway: Tầng 1 Global HTTP Redis Cache với TTL động (0–120s đồng bộ từ MongoDB) cho phản hồi < 2ms; Tầng 2 Request Coalescing (RxJS shareReplay) gom các request trùng lặp đồng thời để triệt tiêu Thundering Herd; Redis cache cho JWKS public keys và phiên làm việc của người dùng.",
+        "architecture": "Polyglot Microservices theo Domain-Driven Design và Event-Driven Architecture qua Apache Kafka. Phân bổ theo thế mạnh domain: .NET (ABP Framework) cho Identity và Order Service (MassTransit Saga State Machine); Spring Boot (Hexagonal Ports & Adapters) cho Payment và Inventory Service; NestJS cho Catalog Service và API Gateway BFF; Frontend phân tách thành Next.js (App Router, SSR/RSC tối ưu SEO cho Storefront khách hàng) và React / Vite (SPA hiệu năng cao cho POS Merchant & Admin Portal).",
+        "cachingStrategy": "Đường ống 2 tầng tại Edge API Gateway: Tầng 1 Global HTTP Redis Cache với TTL động (0–120s đồng bộ từ MongoDB) cho phản hồi < 2ms; Tầng 2 Request Coalescing (RxJS shareReplay) gom các request trùng lặp đồng thời để triệt tiêu Thundering Herd; Redis cache cho JWKS public keys và phiên làm việc của người dùng.",
         "databaseAndIndexing": "Mô hình Database-per-Service hoàn toàn độc lập: MySQL cho Order Service (tối ưu hóa giao dịch ACID và lịch sử trạng thái đơn hàng); PostgreSQL cho Identity, Payment, Inventory và Catalog (hỗ trợ PostGIS định vị GPS, GIN Index cho full-text search, JSONB cho biến thể món/toppings và catalog requests); MongoDB lưu trữ Dynamic Config 3 lớp tại Gateway; Compound unique index (orderId, foodItemId) chống spam đánh giá và unique index cho SKU món ăn.",
-        "securityAndAuth": "Single Sign-On (SSO) tập trung qua OpenIddict 7.2 (.NET ABP) phát hành JWT RS256; xác thực phi tập trung tại Edge Gateway thông qua JWKS (/.well-known/jwks.json) mà không cần truy vấn database Identity Service; Axios Interceptor với cơ chế Silent Refresh Mutex Queue tại client để tự động làm mới token 401 mà không làm ngắt phiên người dùng; RBAC phân quyền đa cấp (Admin, Sub-Admin, Manager, Merchant, Customer); Rate Limiting qua @nestjs/throttler.",
+        "securityAndAuth": "Single Sign-On tập trung qua OpenIddict (.NET ABP) phát hành JWT RS256; xác thực phi tập trung tại Edge Gateway thông qua JWKS (/.well-known/jwks.json) mà không cần truy vấn database Identity Service; Axios Interceptor với cơ chế Silent Refresh Mutex Queue tại client để tự động làm mới token 401 mà không làm ngắt phiên người dùng; RBAC phân quyền đa cấp (Admin, Sub-Admin, Manager, Merchant, Customer); Rate Limiting qua @nestjs/throttler.",
         "tradeoffsAndChallenges": [
           "Xây dựng Mock Payment Gateway (Sandbox UI Simulation) thay vì tích hợp cổng thanh toán trực tuyến thực tế (VNPAY, MoMo, Stripe) nhằm phục vụ mục đích demo đồ án, loại bỏ hoàn toàn các rào cản pháp lý, chi phí duy trì giao dịch và thủ tục đăng ký pháp nhân doanh nghiệp, trong khi vẫn mô phỏng đầy đủ kịch bản thành công/thất bại cho luồng Saga compensation.",
-          "Chấp nhận độ trễ khởi động nguội (Cold-Start latency) khi triển khai hệ thống phân tán trên hạ tầng Cloud gói miễn phí (Render/Koyeb); giải quyết trải nghiệm người dùng bằng component <BootScreen /> trực quan hóa topology mạng qua Anime.js kết hợp cơ chế fan-out health ping (GET /api/system/health/wake-up) để đồng loạt đánh thức toàn bộ microservices trước khi chuyển vào ứng dụng.",
+          "Chấp nhận độ trễ khởi động nguội khi triển khai hệ thống phân tán trên hạ tầng Cloud gói miễn phí (Render/Koyeb); giải quyết trải nghiệm người dùng bằng component <BootScreen /> trực quan hóa topology mạng qua Anime.js kết hợp cơ chế fan-out health ping (GET /api/system/health/wake-up) để đồng loạt đánh thức toàn bộ microservices trước khi chuyển vào ứng dụng.",
           "Áp dụng MassTransit State Machine Saga kết hợp Transactional Outbox và Idempotent Inbox để đảm bảo tính nhất quán dữ liệu phân tán không cần 2PC giữa Order, Inventory và Payment, chấp nhận độ phức tạp của mô hình Eventual Consistency để đổi lấy tính sẵn sàng và tính độc lập của từng domain.",
-          "Sử dụng Optimistic Locking (@Version trên JPA Hibernate) tại Inventory Service để xử lý tranh chấp giữ chỗ kho (stock reservation) khi đơn hàng tăng đột biến, chấp nhận cơ chế retry giao dịch thay vì Pessimistic Lock làm nghẽn luồng cơ sở dữ liệu."
+          "Sử dụng Optimistic Locking (@Version trên JPA Hibernate) tại Inventory Service để xử lý tranh chấp giữ chỗ kho khi đơn hàng tăng đột biến, chấp nhận cơ chế retry giao dịch thay vì Pessimistic Lock làm nghẽn luồng cơ sở dữ liệu."
+        ]
+      }
+    },
+    {
+      "id": "quicksign",
+      "type": "info",
+      "order": 3,
+      "coverImage": "/assets/images/projects/quick-sign/quick-sign-cover.png",
+      "title": {
+        "vi": "QuickSign — Hệ thống Ký số & Xác thực Tài liệu Nội bộ",
+        "en": "QuickSign — Internal Digital Signature & Document Verification"
+      },
+      "summary": {
+        "vi": "Hệ thống ký số PDF chuẩn PAdES-BES và dữ liệu JSON chuẩn JWS dành riêng cho môi trường nội bộ trong hệ sinh thái Quick, không hướng tới dịch vụ Public CA cho production đại trà, tách biệt Control Plane bằng .NET và Crypto Engine bằng Go kết hợp HashiCorp Vault, PostgreSQL, Redis và Next.js.",
+        "en": "An internal-use digital signature and integrity verification system for the Quick ecosystem—not intended as a public production CA service—supporting PAdES-BES PDF and JWS JSON signing with a separated .NET Control Plane and Go Crypto Engine backed by HashiCorp Vault, PostgreSQL, Redis, and Next.js."
+      },
+      "technologies": [
+        ".NET",
+        "ASP.NET Core",
+        "C#",
+        "Go",
+        "gRPC",
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Zustand",
+        "HashiCorp Vault",
+        "PostgreSQL",
+        "Redis",
+        "S3 / MinIO",
+        "PAdES / JWS",
+        "OAuth2 / OIDC"
+      ],
+      "description": {
+        "vi": "QuickSign được thiết kế phục vụ nhu cầu ký số và kiểm tra tính toàn vẹn tài liệu trong phạm vi nội bộ của hệ sinh thái Quick và nghiên cứu kiến trúc, không phải dịch vụ chứng thực công cộng cho môi trường production. Hệ thống dùng chứng thư số X.509 tự ký quản lý qua HashiCorp Vault nên giá trị xác thực chỉ áp dụng trong nội bộ, đồng thời cung cấp API Key để các dịch vụ cùng hệ sinh thái như xuất hóa đơn điện tử của QuickBite tích hợp trực tiếp.\n\nHệ thống tách rõ 3 thành phần độc lập:\n- Management Service (.NET, ABP Layered Architecture, PostgreSQL): Chia thành 9 project theo DDD, quản lý chứng thư số, vòng đời API Key, lịch sử văn bản, thống kê xác thực và dọn dẹp lưu trữ; tái sử dụng định danh SSO qua OIDC/JWKS mà không lưu bảng user cục bộ.\n- Crypto Engine (Go, Hexagonal Architecture): Đảm nhận toàn bộ tác vụ mật mã và streaming file gồm sinh khóa RSA-2048 hoặc ECDSA-P256, ký PDF chuẩn PAdES-BES kèm đóng dấu QR và mã văn bản nhúng trong PKCS#9, ký JSON chuẩn JWS RS256/ES256, xác thực SHA-256, giao tiếp trực tiếp với HashiCorp Vault, Redis và đẩy file lên S3 bất đồng bộ.\n- Web Portal (Next.js, React, Tailwind CSS, Zustand): Giao diện quản lý chứng thư, API Key, ký số thủ công, trang tra cứu xác thực công khai và dashboard thống kê, sử dụng BFF với HttpOnly cookies để bảo vệ phiên đăng nhập.",
+        "en": "QuickSign is designed for internal digital signing, integrity verification, and architecture research within the Quick ecosystem rather than as a public production CA service. Because it issues self-signed X.509 certificates managed in HashiCorp Vault, trust and verification apply strictly within the internal environment, while offering API Key integration for sibling services such as QuickBite electronic billing.\n\nThe platform separates 3 independent components:\n- Management Service (.NET, ABP Layered Architecture, PostgreSQL): A 9-project DDD solution handling certificate lifecycle, API Keys, signed document records, verification analytics, and storage cleanup, reusing SSO identity via OIDC/JWKS with no local user table.\n- Crypto Engine (Go, Hexagonal Architecture): Handles all cryptographic and streaming workloads including RSA-2048 and ECDSA-P256 key generation, PAdES-BES PDF signing with visual QR stamps and embedded PKCS#9 document codes, RFC 7515 JWS JSON signing, SHA-256 verification, direct HashiCorp Vault and Redis access, and async S3 uploads.\n- Web Portal (Next.js, React, Tailwind CSS, Zustand): Provides certificate and API Key management, manual PDF/JSON signing, public verification, and analytics dashboards backed by a BFF HttpOnly cookie auth flow."
+      },
+      "features": {
+        "vi": [
+          "Tách biệt Control Plane trên .NET (ABP Layered, 9 project DDD) và Crypto Engine hiệu năng cao trên Go (Hexagonal Architecture) giao tiếp nội bộ qua gRPC",
+          "Bảo mật Zero Private Key Exposure: khóa bí mật sinh và lưu hoàn toàn trong HashiCorp Vault, chỉ nạp vào RAM khi ký rồi xóa trắng ngay bằng memguard",
+          "Ký số PDF chuẩn PAdES-BES kèm đóng dấu QR và mã văn bản nhúng trong PKCS#9, hỗ trợ ký dữ liệu JSON chuẩn JWS RS256/ES256",
+          "Xác thực dài hạn theo thời điểm ký: hỗ trợ thu hồi chứng thư với mốc invalidated_from mà không làm mất hiệu lực các tài liệu đã ký hợp lệ trước đó",
+          "Chống ảo giác bảo mật khi quét mã QR: tra mã chỉ xác nhận văn bản tồn tại và trạng thái chứng thư, bắt buộc tải file gốc lên để đối chiếu SHA-256 và ghi cảnh báo nếu nội dung bị chỉnh sửa",
+          "Giao dịch bù trừ phân tán qua gRPC thu hồi khóa mồ côi trên Vault khi lưu database thất bại, kèm worker pool retry upload S3 bất đồng bộ",
+          "Hỗ trợ xác thực kép bằng JWT OIDC/JWKS cho Web Portal và X-API-Key cache qua Redis cho dịch vụ tích hợp, kèm chống spam bộ đếm xác thực theo IP"
+        ],
+        "en": [
+          "Strict separation between the .NET Control Plane (ABP 9-project DDD) and Go Crypto Engine (Hexagonal Architecture) communicating over internal gRPC",
+          "Zero Private Key Exposure: private keys are generated and stored exclusively in HashiCorp Vault, loaded into RAM only for signing, and immediately wiped with memguard",
+          "PAdES-BES PDF signing with visual QR stamps and PKCS#9 embedded document codes, alongside RFC 7515 JWS RS256/ES256 JSON signing",
+          "Long-Term Validation at signing timestamp: certificate revocation uses an invalidated_from cutoff so documents signed validly beforehand remain valid",
+          "Security illusion prevention: QR code lookup only confirms existence and certificate status, requiring the original file upload for SHA-256 verification and tamper-alert logging",
+          "Distributed compensating transactions via gRPC Vault key rollback on DB failure and an async S3 upload worker pool with retries",
+          "Dual authentication via OIDC/JWKS for the Web Portal and Redis-cached X-API-Key for sibling services, paired with IP-debounced verification analytics"
+        ]
+      },
+      "videos": [],
+      "gallery": [
+        {
+          "id": "qs-img-001",
+          "src": "/assets/images/projects/quick-sign/quick-sign-overview.png",
+          "caption": {
+            "vi": "Giao diện tổng quan",
+            "en": "Overview"
+          }
+        },
+        {
+          "id": "qs-img-001",
+          "src": "/assets/images/projects/quick-sign/quick-sign-verify.png",
+          "caption": {
+            "vi": "Giao diện xác thực",
+            "en": "Verify"
+          }
+        }
+      ],
+      "links": [
+        {
+          "label": {
+            "vi": "SOURCE CODE",
+            "en": "SOURCE CODE"
+          },
+          "url": "https://github.com/ayana0409/QuickSign",
+          "type": "repo-blue"
+        },
+        {
+          "label": {
+            "vi": "LIVE",
+            "en": "LIVE"
+          },
+          "url": "https://quicksign.thuandd.io.vn/",
+          "type": "link-green"
+        }
+      ],
+      "technicalSpec": {
+        "architecture": "Tách biệt Control Plane (.NET theo ABP Layered Architecture gồm 9 project DDD) và Crypto/Data Plane (Go theo Hexagonal Architecture). Hai backend giao tiếp nội bộ qua gRPC có xác thực x-internal-auth và chính sách retry Polly, còn luồng upload/download file PDF đi thẳng vào Go để tránh nhân đôi dung lượng file trong RAM. Web Portal xây dựng bằng Next.js, React, Tailwind CSS và Zustand với tầng BFF quản lý phiên qua HttpOnly cookies.",
+        "cachingStrategy": "Redis đảm nhiệm cache tra cứu nhanh X-API-Key (băm SHA-256) và metadata chứng thư cho Go Crypto Engine với fallback PostgreSQL khi cache miss; đồng thời dùng khóa Redis TTL 10 phút theo cặp document_code và IP người kiểm tra để chống spam bộ đếm unique_verify_count trên dashboard thống kê.",
+        "databaseAndIndexing": "PostgreSQL dùng chung giữa .NET (quản lý schema và migration qua EF Core DbMigrator) và Go (truy vấn hiệu năng cao qua pgx). Thiết kế 4 bảng lõi: certificates, api_keys, signed_documents và verification_logs với các unique index cho serial_number, key_hash, document_code và các index cho user_id, original_hash, signed_hash, signed_document_id.",
+        "securityAndAuth": "Tái sử dụng định danh tập trung SSO (OIDC/JWKS) không lưu bảng user cục bộ. Web Portal dùng BFF HttpOnly cookies (tự động chia chunk nếu token lớn); dịch vụ tích hợp dùng X-API-Key băm SHA-256 phân quyền theo scope (sign, verify). Private key chỉ được Go Engine đọc từ HashiCorp Vault và xóa trắng trong bộ nhớ ngay sau khi ký; mọi file PDF được kiểm tra magic bytes %PDF- và giới hạn dung lượng.",
+        "tradeoffsAndChallenges": [
+          "Tách riêng Go Crypto Engine nhận luồng file trực tiếp thay vì đi vòng qua .NET Management API, loại bỏ chi phí nhân đôi file trong RAM và tận dụng tốc độ xử lý mật mã cùng xóa bộ nhớ chủ động bằng memguard.",
+          "Áp dụng cơ chế không khẳng định tính toàn vẹn chỉ qua mã QR (Security Illusion Prevention): quét QR chỉ trả trạng thái tồn tại và chứng thư tại thời điểm ký, buộc người kiểm tra tải tệp gốc lên để đối chiếu SHA-256 và phát hiện sửa đổi nội dung.",
+          "Đẩy tác vụ upload file PDF đã ký lên S3 vào worker pool bất đồng bộ sau khi ghi nhận PostgreSQL, giúp API trả file đã ký cho người dùng ngay lập tức mà không bị nghẽn bởi độ trễ lưu trữ đối tượng.",
+          "Triển khai giao dịch bù trừ gRPC để xóa khóa vừa tạo trên HashiCorp Vault nếu bước lưu metadata vào PostgreSQL thất bại, tránh để lại khóa mồ côi khi không dùng 2PC."
         ]
       }
     },
     {
       "id": "shorter-link",
       "type": "info",
-      "order": 3,
+      "order": 4,
       "coverImage": "/assets/images/projects/shorter-link/shorter-link-cover.png",
       "title": {
         "vi": "Hệ thống Quản lý Rút gọn Liên kết",
